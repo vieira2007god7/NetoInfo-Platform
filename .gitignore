@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.expo/
+**/bin/
+**/obj/
+.vs/
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+secrets.json
+logs/
+reports/
+data/
+.DS_Store
+Thumbs.db
