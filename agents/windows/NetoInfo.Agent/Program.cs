@@ -7,12 +7,17 @@ if (!OperatingSystem.IsWindows())
     return 2;
 }
 
-var command = args.FirstOrDefault()?.Trim().ToLowerInvariant();
-if (command is not ("inventory" or "version" or null))
+var command = args.Length == 1
+    ? args[0].Trim().ToLowerInvariant()
+    : null;
+
+if (args.Length > 1 ||
+    (args.Length == 1 && command != "inventory" && command != "version"))
 {
     Console.Error.WriteLine("Comando permitido: inventory | version");
     return 64;
 }
+
 if (command != "inventory")
 {
     Console.WriteLine("NetoInfo Agent 0.1.0 (foundation)");
