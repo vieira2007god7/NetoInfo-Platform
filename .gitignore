@@ -16,3 +16,11 @@ data/
 Thumbs.db
 
 **/*.tsbuildinfo
+
+# Backups locais - nao versionar
+*.backup-*
+*.bak
+*.old
+
+# Registro local de recuperacao
+/ultimo retorno antes do block.txt

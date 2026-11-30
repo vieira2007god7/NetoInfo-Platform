@@ -1,0 +1,56 @@
+using NetoInfo.Api.Contracts;
+
+namespace NetoInfo.Api.Domain;
+
+public static class RequestValidation
+{
+    public static Dictionary<string,string[]> Client(ClientRequest r) => Check(
+        ("name",r.Name,160,true),("documentType",r.DocumentType,20,false),
+        ("documentNumber",r.DocumentNumber,40,false),("email",r.Email,254,false),
+        ("phone",r.Phone,40,false),("notes",r.Notes,2000,false));
+
+    public static Dictionary<string,string[]> Equipment(EquipmentRequest r) => Check(
+        ("category",r.Category,60,true),("manufacturer",r.Manufacturer,100,false),
+        ("model",r.Model,120,false),("serialNumber",r.SerialNumber,120,false),
+        ("assetTag",r.AssetTag,60,false),("description",r.Description,1000,false),
+        ("notes",r.Notes,2000,false));
+
+    public static Dictionary<string,string[]> WorkOrder(WorkOrderRequest r)
+    {
+        var e=Check(("intakeContactName",r.IntakeContactName,160,false),
+            ("intakeContactPhone",r.IntakeContactPhone,40,false),
+            ("intakeContactRelationship",r.IntakeContactRelationship,80,false),
+            ("problemDescription",r.ProblemDescription,4000,true),
+            ("initialAssessment",r.InitialAssessment,4000,false),
+            ("internalNotes",r.InternalNotes,4000,false));
+        if(r.ClientId==Guid.Empty) e["clientId"]=["Cliente obrigatório."];
+        if(r.EquipmentId==Guid.Empty) e["equipmentId"]=["Identificador de equipamento inválido."];
+        return e;
+    }
+
+    public static Dictionary<string,string[]> Status(StatusRequest r)
+    {
+        var e=Check(("reason",r.Reason,1000,r.NewStatus==WorkOrderStatus.Cancelled));
+        if(!Enum.IsDefined(r.NewStatus)) e["newStatus"]=["Status desconhecido."];
+        if(r.ExpectedVersion==Guid.Empty) e["expectedVersion"]=["Versão esperada obrigatória."];
+        return e;
+    }
+
+    public static Dictionary<string,string[]> Login(LoginRequest r) =>
+        Check(("email",r.Email,254,true),("password",r.Password,256,true));
+
+    private static Dictionary<string,string[]> Check(params (string Field,string? Value,int Max,bool Required)[] fields)
+    {
+        var errors=new Dictionary<string,string[]>();
+        foreach(var f in fields)
+        {
+            if(string.IsNullOrWhiteSpace(f.Value))
+            {
+                if(f.Required) errors[f.Field]=["Campo obrigatório."];
+            }
+            else if(f.Value.Trim().Length>f.Max)
+                errors[f.Field]=[$"Máximo de {f.Max} caracteres."];
+        }
+        return errors;
+    }
+}
