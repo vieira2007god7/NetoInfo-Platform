@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NetoInfo.Api.Data;
@@ -36,6 +37,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.LoginPath = "/api/v1/security/login";
+
+    var identityCookieValidation = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        if (identityCookieValidation is not null)
+            await identityCookieValidation(context);
+
+        if (context.Principal?.Identity?.IsAuthenticated != true)
+            return;
+
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<AppUser>>();
+
+        var user = await userManager.GetUserAsync(context.Principal);
+
+        if (user is null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(
+                IdentityConstants.ApplicationScheme);
+        }
+    };
 });
 builder.Services.AddAntiforgery(options =>
 {

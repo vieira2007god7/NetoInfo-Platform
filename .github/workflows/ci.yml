@@ -5,13 +5,19 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   api:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -19,11 +25,18 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Restore API
+        run: dotnet restore services/api/NetoInfo.Api/NetoInfo.Api.csproj
+
       - name: Build API
-        run: dotnet build services/api/NetoInfo.Api/NetoInfo.Api.csproj --configuration Release
+        run: dotnet build services/api/NetoInfo.Api/NetoInfo.Api.csproj --configuration Release --no-restore
+
+      - name: Run API unit tests
+        run: dotnet test tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj --configuration Release
 
   windows-agent:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -36,6 +49,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/web
@@ -51,14 +65,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript validation
-        run: npx tsc --noEmit
-
-      - name: Build Web
+      - name: Build Web (includes TypeScript validation)
         run: npm run build
 
   mobile:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/mobile
@@ -75,7 +87,7 @@ jobs:
         run: npm ci
 
       - name: TypeScript validation
-        run: npx tsc --noEmit
+        run: npx tsc --project tsconfig.json --noEmit
 
       - name: Expo Doctor
         run: npx expo-doctor@1.21.9

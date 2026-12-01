@@ -1,4 +1,4 @@
-# ROADMAP - NETOINFO PLATAFORMA
+﻿# ROADMAP - NETOINFO PLATAFORMA
 
 ## Direcao do produto
 - Modelo comercial integrado, com modulos independentes e integraveis.
@@ -8,16 +8,21 @@
 
 ## P0 - Fundacao e validacao
 - [x] Monorepo inicial com componentes Web, Mobile e API.
-- [x] PostgreSQL local via Docker Compose.
 - [x] Documentacao inicial de arquitetura, produto, seguranca e operacoes.
 - [x] API .NET 10 com entidades, contratos, validacoes e regras iniciais.
-- [x] Migration inicial identificada no projeto.
-- [x] Testes automatizados: 40 aprovados, 0 falhas.
-- [x] Build Web aprovado em 30/11/2026.
-- [x] Build Release da API aprovado em 30/11/2026; 40 testes aprovados.
-- [ ] Validar build Mobile e ambiente Expo.
+- [x] Migration inicial identificada, revisada estruturalmente e aplicada no PostgreSQL local em 01/12/2026.
+- [x] PostgreSQL 17.12 instalado nativamente no Windows, banco netoinfo criado e acesso da aplicacao validado.
+- [x] User Secrets configurado para a connection string local da API.
+- [x] Build Release da API aprovado e 40 testes unitarios aprovados em 30/11/2026.
+- [x] API iniciada localmente; GET /health e GET /api/v1/info aprovados em 01/12/2026.
+- [x] Build de producao Web aprovado em 30/11/2026.
+- [x] Build Release do agente Windows aprovado em 01/12/2026.
+- [x] Exportacao Android com Expo concluida em 01/12/2026.
+- [ ] Validar Mobile em dispositivo ou emulador.
+- [ ] Validar autenticacao, CSRF, autorizacao e CRUD da API por testes funcionais.
 - [ ] Proteger branch main no GitHub.
 - [x] Repositorio GitHub criado e branch develop existente.
+- [ ] Validar estrategia de backup e restauracao do PostgreSQL.
 
 ## P1 - Dashboard Web e gestao basica
 - [ ] Criar dashboard administrativo responsivo.
@@ -25,7 +30,7 @@
 - [ ] Criar navegacao para Diagnostico, Clientes, Equipamentos e Ordens de Servico.
 - [ ] Definir componentes reutilizaveis de interface.
 - [ ] Preparar estados de carregamento, vazio, erro e permissao.
-- [ ] Integrar com a API apos conferir contratos, autenticacao e protecao CSRF.
+- [ ] Integrar com a API apos validar autenticacao, autorizacao e protecao CSRF.
 - [ ] Nao apresentar dados ficticios como informacoes reais.
 
 ## P2 - Diagnosticos Windows (prioridade principal)
@@ -39,7 +44,7 @@
 - [ ] Operacao local offline e sincronizacao posterior segura.
 
 ## P3 - Inventario e cadastros
-- [ ] Revisar migrations e persistencia em ambiente controlado.
+- [ ] Revisar persistencia em ambiente controlado.
 - [ ] Validar autenticacao, perfis e permissoes.
 - [ ] Clientes, equipamentos e componentes.
 - [ ] Vincular equipamentos aos clientes e historicos.
@@ -86,3 +91,4 @@
 - Aplicar privilegio minimo, logs e protecao de dados.
 - Nao alterar banco ou migrations sem autorizacao.
 - Atualizar este roadmap e os documentos de continuidade ao concluir etapas.
+- A configuracao local atual usa PostgreSQL nativo; Docker Compose permanece como alternativa documentada, nao como servico ativo nesta maquina.
