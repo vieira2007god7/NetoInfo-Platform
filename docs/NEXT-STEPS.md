@@ -75,3 +75,49 @@ O repositorio e a fonte oficial da verdade. Antes de retomar, ler README.md, est
 - Relatorios individuais conferidos em Markdown e JSON.
 - Proxima prioridade: inspecao dos endpoints de autenticacao, sessao, antiforgery/CSRF e autorizacao AdminOnly.
 - Builds aprovados nao substituem testes funcionais de seguranca nem autorizam gravacoes no banco.
+
+<!-- BEGIN NETOINFO-CHECKPOINT-20261202 -->
+## Checkpoint de continuidade - 02/12/2026
+
+### Estado documental
+- Auditoria automatizada de qualidade documental executada.
+- Resultado informado: 32 verificacoes aprovadas, 0 falhas.
+- Relatorio: C:\Users\FAANK VIEIRA\AppData\Local\NetoInfo\security-audits\project-context-quality-20261202-185257.txt
+- Arquivo central de continuidade: docs/PROJECT-CONTEXT.md.
+- Guia de transferencia entre conversas/contas: docs/CONTINUITY-HANDOFF.md.
+
+### Banco de dados
+- Banco de desenvolvimento: netoinfo. Deve permanecer integralmente preservado.
+- Banco isolado de testes: netoinfo_test.
+- Usuario de teste: netoinfo_test_app.
+- Migration registrada no historico: 20261130140104_InitialCreate.
+- Versao EF Core registrada: 10.0.0.
+- Autorizacao anterior permite aplicar migrations existentes exclusivamente em netoinfo_test, respeitando verificacao previa e backup.
+- Nenhuma migration foi executada nesta etapa.
+- Relatorio existente: C:\Users\FAANK VIEIRA\AppData\Local\NetoInfo\security-audits\migration-source-audit-20261202-184228.txt. Analise de conteudo e reconciliacao com o esquema fisico ainda pendentes.
+
+### Seguranca
+- Credencial de teste protegida por DPAPI no perfil Windows local.
+- Nao copiar senha, connection string ou arquivo DPAPI para GitHub.
+- Nao executar provisionamento de administrador sem autorizacao explicita.
+- API nao deve executar shell arbitrario.
+
+### Git e publicacao
+- Branch observada nesta execucao: develop
+- HEAD observado nesta execucao: c2c1b5bc0bbde25e13a458c0757822176d0ee2bb
+- Remote origin: https://github.com/vieira2007god7/NetoInfo-Platform.git
+- Esta etapa nao executa git add, commit ou push.
+- Arquivos modificados, novos e excluidos devem ser revisados antes da publicacao.
+
+### Resultado da auditoria documental
+- 32 verificacoes aprovadas.
+- 0 falhas.
+- Resultado nao comprova testes reais de autenticacao nem equivalencia integral entre migrations e esquema fisico.
+
+### Proxima prioridade tecnica
+1. Analisar migration-source-audit-20261202-184228.txt.
+2. Comparar Migration, Designer, ModelSnapshot e esquema real de netoinfo_test.
+3. Fazer backup verificavel de netoinfo_test antes de qualquer migration futura.
+4. Implementar e executar testes de integracao reais de Identity, cookie, CSRF, revogacao e AdminOnly.
+5. Atualizar este checkpoint depois de cada marco tecnico relevante.
+<!-- END NETOINFO-CHECKPOINT-20261202 -->
