@@ -106,3 +106,18 @@
 4. Implementar e executar testes de integracao reais de Identity, cookie, CSRF, revogacao e AdminOnly.
 5. Atualizar este checkpoint depois de cada marco tecnico relevante.
 <!-- END NETOINFO-CHECKPOINT-20261202 -->
+<!-- BEGIN NETOINFO-UPDATE-20261205 -->
+### Atualizacao de progresso (inventarios, seguranca, web e mobile)
+- Branch atual: develop
+- HEAD atual: 2f0645cbe65b70c53fb7759a2a818341fa868798 (2f0645c)
+- Banco isolado netoinfo_test validado com AddHardwareInventory (HardwareInventories em jsonb via pg_column_size); banco de producao netoinfo mantido intocado.
+- Commit 0409408: sincronizacao de inventario de hardware com renovacao de CSRF pos-login.
+- Commit f2ff0ab: testes de integracao de seguranca para endpoints de inventario na API (49/49 testes unitarios e suite de integracao/seguranca aprovados).
+- Commit d685570: integracao do historico de inventario de hardware na tela de equipamentos do apps\web (tsc -b && vite build verde).
+- Commit 2f0645c: autenticacao, renovacao de CSRF e busca de inventarios no apps\mobile (tsc --noEmit verde).
+
+### Proximos passos atualizados
+1. Executar testes end-to-end contra netoinfo_test cobrindo login, renovacao de CSRF, POST /api/v1/inventories e GET /api/v1/equipment/{id:guid}/inventories.
+2. Revisar os backups antigos em docs\ (*.backup-*) para decidir se devem permanecer na arvore ou ser organizados/limpos em commit proprio.
+3. Manter este checkpoint atualizado apos cada marco tecnico relevante.
+<!-- END NETOINFO-UPDATE-20261205 -->
