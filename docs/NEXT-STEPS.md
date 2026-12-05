@@ -146,3 +146,8 @@ O repositorio e a fonte oficial da verdade. Antes de retomar, ler README.md, est
 1. Executar fluxo E2E completo (CSRF -> login -> renovacao CSRF -> POST /api/v1/inventories -> GET /api/v1/equipment/{id:guid}/inventories) contra netoinfo_test sem tocar em netoinfo.
 2. Expandir cobertura funcional de ordens de servico e equipamentos nas interfaces web e mobile.
 <!-- END NETOINFO-UPDATE-20261205-B -->
+##### Validacao E2E de Inventario e Suítes (NETOINFO-E2E-INVENTORY-20261205)
+* InventoryEndpointsTests validado com 3/3 testes aprovados em Release (PROD_DB_TOUCHED=False, banco 
+etoinfo intocado).
+* Testes de API (UnitTests e Integration/Security) e builds de pps\web e pps\mobile verificados.
+
