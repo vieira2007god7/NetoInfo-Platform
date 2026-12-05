@@ -1,8 +1,9 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+﻿import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { netoinfoApi } from "./apiClient";
 import type {
   ClientDto,
   EquipmentDto,
+  EquipmentInventoryDto,
   SessionInfo,
   WorkOrderDto,
   WorkOrderItemType,
@@ -64,6 +65,7 @@ function formatDate(iso: string | null): string {
   return d.toLocaleString("pt-BR");
 }
 
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("work-orders");
   const [session, setSession] = useState<SessionInfo>({ authenticated: false, email: null });
@@ -99,6 +101,9 @@ export default function App() {
   const [eqAssetTag, setEqAssetTag] = useState("");
   const [eqDescription, setEqDescription] = useState("");
   const [eqNotes, setEqNotes] = useState("");
+  const [selectedInventoryEqId, setSelectedInventoryEqId] = useState<string | null>(null);
+  const [equipmentInventories, setEquipmentInventories] = useState<EquipmentInventoryDto[]>([]);
+  const [loadingInventories, setLoadingInventories] = useState(false);
 
   // Ordens de Servico
   const [orders, setOrders] = useState<WorkOrderDto[]>([]);
@@ -129,6 +134,21 @@ export default function App() {
     setNotice(null);
     setErrorMsg(null);
   };
+  const handleLoadInventories = async (equipmentId: string) => {
+    clearFeedback();
+    setSelectedInventoryEqId(equipmentId);
+    setLoadingInventories(true);
+    try {
+      const list = await netoinfoApi.listEquipmentInventories(equipmentId, 20);
+      setEquipmentInventories(list);
+    } catch (err) {
+      setEquipmentInventories([]);
+      setErrorMsg(err instanceof Error ? err.message : "Falha ao carregar inventarios do equipamento.");
+    } finally {
+      setLoadingInventories(false);
+    }
+  };
+
 
   const loadOrderDetail = useCallback(async (orderId: string) => {
     const detail = await netoinfoApi.getWorkOrder(orderId);
@@ -492,7 +512,7 @@ export default function App() {
       </header>
 
       <section className="hero compact-hero">
-        <p className="eyebrow">PAINEL OPERACIONAL · V0.2.0</p>
+        <p className="eyebrow">PAINEL OPERACIONAL Â· V0.2.0</p>
         <h1>
           Controle tecnico.
           <br />
@@ -504,7 +524,7 @@ export default function App() {
         </p>
         <div className="hero-foot">
           <span>01 / FUNDACAO E OPERACAO</span>
-          <span>WINDOWS · WEB · ANDROID · iOS</span>
+          <span>WINDOWS Â· WEB Â· ANDROID Â· iOS</span>
         </div>
       </section>
 
@@ -936,7 +956,7 @@ export default function App() {
                                 {h.previousStatus ? `${STATUS_LABELS[h.previousStatus]} -> ` : ""}
                                 {STATUS_LABELS[h.newStatus]}
                               </strong>
-                              {h.reason && <span className="muted"> — {h.reason}</span>}
+                              {h.reason && <span className="muted"> â€” {h.reason}</span>}
                             </div>
                             <small className="mono">{formatDate(h.changedAtUtc)}</small>
                           </li>
@@ -1187,6 +1207,15 @@ export default function App() {
                           <td>{[eq.manufacturer, eq.model].filter(Boolean).join(" ") || "-"}</td>
                           <td className="mono">{eq.serialNumber ?? "-"}</td>
                           <td>{eq.isActive ? "Ativo" : "Inativo"}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => void handleLoadInventories(eq.id)}
+                          >
+                            Inventarios
+                          </button>
+                        </td>
                           <td className="actions-cell">
                             <button
                               type="button"
@@ -1217,9 +1246,10 @@ export default function App() {
       )}
 
       <footer id="status">
-        <span>NETOINFO PLATFORM · V0.2.0</span>
-        <span>AMBIENTE DE DESENVOLVIMENTO · PAINEL ADMINISTRATIVO</span>
+        <span>NETOINFO PLATFORM Â· V0.2.0</span>
+        <span>AMBIENTE DE DESENVOLVIMENTO Â· PAINEL ADMINISTRATIVO</span>
       </footer>
     </main>
   );
 }
+

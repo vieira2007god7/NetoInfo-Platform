@@ -1,4 +1,4 @@
-export type WorkOrderStatus =
+﻿export type WorkOrderStatus =
   | "Open"
   | "AwaitingApproval"
   | "InProgress"
@@ -129,4 +129,13 @@ export interface StatusPayload {
   newStatus: WorkOrderStatus;
   reason: string | null;
   expectedVersion: string;
+}
+export interface EquipmentInventoryDto {
+  id: string;
+  equipmentId: string;
+  workOrderId: string | null;
+  hostName: string;
+  collectedAtUtc: string;
+  createdAtUtc: string;
+  inventoryJson: string;
 }

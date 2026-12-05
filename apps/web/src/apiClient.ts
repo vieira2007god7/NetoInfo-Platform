@@ -1,7 +1,8 @@
-import type {
+﻿import type {
   ClientDto,
   ClientPayload,
   EquipmentDto,
+  EquipmentInventoryDto,
   EquipmentPayload,
   SessionInfo,
   StatusPayload,
@@ -204,5 +205,10 @@ export const netoinfoApi = {
       method: "POST",
       body: JSON.stringify(payload)
     });
+  },
+  listEquipmentInventories(equipmentId: string, limit = 20): Promise<EquipmentInventoryDto[]> {
+    const safeLimit = Math.max(1, Math.min(100, limit));
+    return apiRequest<EquipmentInventoryDto[]>("/api/v1/equipment/" + encodeURIComponent(equipmentId) + "/inventories?limit=" + safeLimit);
   }
 };
+
