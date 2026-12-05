@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -46,8 +46,10 @@ public sealed class NetoInfoRealAuthTestFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:NetoInfo", _testConnectionString);
         builder.ConfigureAppConfiguration((_, configBuilder) =>
         {
+            configBuilder.Sources.Clear();
             configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:NetoInfo"] = _testConnectionString
