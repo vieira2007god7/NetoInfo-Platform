@@ -1,4 +1,4 @@
-using NetoInfo.Api.Contracts;
+﻿using NetoInfo.Api.Contracts;
 
 namespace NetoInfo.Api.Domain;
 
@@ -23,8 +23,8 @@ public static class RequestValidation
             ("problemDescription",r.ProblemDescription,4000,true),
             ("initialAssessment",r.InitialAssessment,4000,false),
             ("internalNotes",r.InternalNotes,4000,false));
-        if(r.ClientId==Guid.Empty) e["clientId"]=["Cliente obrigatório."];
-        if(r.EquipmentId==Guid.Empty) e["equipmentId"]=["Identificador de equipamento inválido."];
+        if(r.ClientId==Guid.Empty) e["clientId"]=["Cliente obrigatÃ³rio."];
+        if(r.EquipmentId==Guid.Empty) e["equipmentId"]=["Identificador de equipamento invÃ¡lido."];
         return e;
     }
 
@@ -32,7 +32,7 @@ public static class RequestValidation
     {
         var e=Check(("reason",r.Reason,1000,r.NewStatus==WorkOrderStatus.Cancelled));
         if(!Enum.IsDefined(r.NewStatus)) e["newStatus"]=["Status desconhecido."];
-        if(r.ExpectedVersion==Guid.Empty) e["expectedVersion"]=["Versão esperada obrigatória."];
+        if(r.ExpectedVersion==Guid.Empty) e["expectedVersion"]=["VersÃ£o esperada obrigatÃ³ria."];
         return e;
     }
 
@@ -46,11 +46,22 @@ public static class RequestValidation
         {
             if(string.IsNullOrWhiteSpace(f.Value))
             {
-                if(f.Required) errors[f.Field]=["Campo obrigatório."];
+                if(f.Required) errors[f.Field]=["Campo obrigatÃ³rio."];
             }
             else if(f.Value.Trim().Length>f.Max)
-                errors[f.Field]=[$"Máximo de {f.Max} caracteres."];
+                errors[f.Field]=[$"MÃ¡ximo de {f.Max} caracteres."];
         }
         return errors;
     }
+
+    public static Dictionary<string, string[]> HardwareInventory(HardwareInventoryRequest r)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (r.EquipmentId == Guid.Empty)
+            errors["equipmentId"] = ["EquipmentId Ã© obrigatÃ³rio."];
+        if (r.Inventory.ValueKind is not (System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array))
+            errors["inventory"] = ["Inventory deve ser um objeto JSON vÃ¡lido."];
+        return errors;
+    }
 }
+

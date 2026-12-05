@@ -1,4 +1,4 @@
-using NetoInfo.Api.Domain;
+﻿using NetoInfo.Api.Domain;
 
 namespace NetoInfo.Api.Contracts;
 
@@ -13,3 +13,5 @@ public sealed record WorkOrderRequest(Guid ClientId, Guid? EquipmentId, string? 
 public sealed record StatusRequest(WorkOrderStatus NewStatus, string? Reason, Guid ExpectedVersion);
 public sealed record WorkOrderItemRequest(WorkOrderItemType ItemType, string Description,
     decimal Quantity, decimal UnitPrice, decimal Discount);
+public sealed record HardwareInventoryRequest(Guid EquipmentId, Guid? WorkOrderId, string? HostName, DateTime? CollectedAtUtc, System.Text.Json.JsonElement Inventory);
+

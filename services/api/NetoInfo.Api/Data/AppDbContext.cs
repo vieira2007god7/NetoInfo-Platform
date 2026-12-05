@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NetoInfo.Api.Domain;
 
@@ -12,6 +12,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<WorkOrderItem> WorkOrderItems => Set<WorkOrderItem>();
     public DbSet<WorkOrderStatusHistory> WorkOrderStatusHistory => Set<WorkOrderStatusHistory>();
+    public DbSet<HardwareInventory> HardwareInventories => Set<HardwareInventory>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -93,5 +94,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(x => x.Reason).HasMaxLength(1000);
             e.HasIndex(x => new { x.WorkOrderId, x.ChangedAtUtc });
         });
+
+        b.Entity<HardwareInventory>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.HostName).HasMaxLength(120).IsRequired();
+            e.Property(x => x.InventoryJson).HasColumnType("jsonb").IsRequired();
+            e.HasIndex(x => new { x.EquipmentId, x.CollectedAtUtc });
+            e.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
+

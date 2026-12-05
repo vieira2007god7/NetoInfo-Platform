@@ -1,4 +1,7 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 if (!OperatingSystem.IsWindows())
@@ -7,20 +10,19 @@ if (!OperatingSystem.IsWindows())
     return 2;
 }
 
-var command = args.Length == 1
+var command = args.Length >= 1
     ? args[0].Trim().ToLowerInvariant()
     : null;
 
-if (args.Length > 1 ||
-    (args.Length == 1 && command != "inventory" && command != "version"))
+if (command is null || (command != "inventory" && command != "version" && command != "sync"))
 {
-    Console.Error.WriteLine("Comando permitido: inventory | version");
+    Console.Error.WriteLine("Comando permitido: inventory | version | sync");
     return 64;
 }
 
-if (command != "inventory")
+if (command == "version")
 {
-    Console.WriteLine("NetoInfo Agent 0.1.0 (foundation)");
+    Console.WriteLine("NetoInfo Agent 0.2.0");
     return 0;
 }
 
@@ -34,7 +36,14 @@ $disks = Get-CimInstance Win32_DiskDrive | Select-Object Model, MediaType, Size,
 [pscustomobject]@{ collectedAtUtc=(Get-Date).ToUniversalTime().ToString('o'); operatingSystem=$os; processor=$cpu; memory=$ram; baseBoard=$board; disks=@($disks) } | ConvertTo-Json -Depth 5
 ";
 
-var psi = new ProcessStartInfo { FileName = "powershell.exe", UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+var psi = new ProcessStartInfo
+{
+    FileName = "powershell.exe",
+    UseShellExecute = false,
+    RedirectStandardOutput = true,
+    RedirectStandardError = true,
+    CreateNoWindow = true
+};
 psi.ArgumentList.Add("-NoLogo");
 psi.ArgumentList.Add("-NoProfile");
 psi.ArgumentList.Add("-NonInteractive");
@@ -44,6 +53,7 @@ psi.ArgumentList.Add("-Command");
 psi.ArgumentList.Add(script);
 
 using var process = new Process { StartInfo = psi };
+string stdout;
 try
 {
     process.Start();
@@ -51,16 +61,14 @@ try
     var stdoutTask = process.StandardOutput.ReadToEndAsync(cts.Token);
     var stderrTask = process.StandardError.ReadToEndAsync(cts.Token);
     await process.WaitForExitAsync(cts.Token);
-    var stdout = await stdoutTask;
+    stdout = await stdoutTask;
     var stderr = await stderrTask;
     if (process.ExitCode != 0)
     {
         Console.Error.WriteLine(string.IsNullOrWhiteSpace(stderr) ? "Falha no inventário." : stderr);
         return process.ExitCode;
     }
-    using var document = JsonDocument.Parse(stdout);
-    Console.WriteLine(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }));
-    return 0;
+    using var _ = JsonDocument.Parse(stdout);
 }
 catch (OperationCanceledException)
 {
@@ -73,3 +81,104 @@ catch (Exception ex)
     Console.Error.WriteLine($"{ex.GetType().Name}: {ex.Message}");
     return 1;
 }
+
+if (command == "inventory")
+{
+    using var document = JsonDocument.Parse(stdout);
+    Console.WriteLine(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }));
+    return 0;
+}
+
+// Comando 'sync': envia inventário para POST /api/v1/inventories
+var apiUrl = Environment.GetEnvironmentVariable("NETOINFO_API_URL")?.TrimEnd('/');
+var email = Environment.GetEnvironmentVariable("NETOINFO_API_EMAIL")?.Trim();
+var password = Environment.GetEnvironmentVariable("NETOINFO_API_PASSWORD");
+var equipmentIdRaw = Environment.GetEnvironmentVariable("NETOINFO_EQUIPMENT_ID")?.Trim();
+var workOrderIdRaw = Environment.GetEnvironmentVariable("NETOINFO_WORK_ORDER_ID")?.Trim();
+
+if (string.IsNullOrWhiteSpace(apiUrl) ||
+    string.IsNullOrWhiteSpace(email) ||
+    string.IsNullOrWhiteSpace(password) ||
+    !Guid.TryParse(equipmentIdRaw, out var equipmentId) ||
+    equipmentId == Guid.Empty)
+{
+    Console.Error.WriteLine("Para 'sync', configure NETOINFO_API_URL, NETOINFO_API_EMAIL, NETOINFO_API_PASSWORD e NETOINFO_EQUIPMENT_ID (GUID válido).");
+    return 64;
+}
+
+Guid? workOrderId = null;
+if (!string.IsNullOrWhiteSpace(workOrderIdRaw))
+{
+    if (!Guid.TryParse(workOrderIdRaw, out var parsedWo) || parsedWo == Guid.Empty)
+    {
+        Console.Error.WriteLine("NETOINFO_WORK_ORDER_ID inválido.");
+        return 64;
+    }
+    workOrderId = parsedWo;
+}
+
+var cookies = new CookieContainer();
+using var handler = new HttpClientHandler { CookieContainer = cookies, UseCookies = true };
+using var http = new HttpClient(handler) { BaseAddress = new Uri(apiUrl + "/") };
+
+using var csrfResp = await http.GetAsync("api/v1/security/csrf");
+csrfResp.EnsureSuccessStatusCode();
+var csrfJson = await csrfResp.Content.ReadFromJsonAsync<JsonElement>();
+var requestToken = csrfJson.TryGetProperty("requestToken", out var rt) ? rt.GetString() : null;
+if (string.IsNullOrWhiteSpace(requestToken))
+{
+    Console.Error.WriteLine("Não foi possível obter requestToken CSRF.");
+    return 1;
+}
+
+http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", requestToken);
+
+using var loginResp = await http.PostAsJsonAsync("api/v1/security/login", new { Email = email, Password = password });
+if (!loginResp.IsSuccessStatusCode)
+{
+    Console.Error.WriteLine($"Falha no login ({(int)loginResp.StatusCode}).");
+    return 1;
+}
+
+using var invDoc = JsonDocument.Parse(stdout);
+DateTime? collectedAtUtc = null;
+if (invDoc.RootElement.TryGetProperty("collectedAtUtc", out var colProp) &&
+    colProp.ValueKind == JsonValueKind.String &&
+    DateTime.TryParse(colProp.GetString(), out var parsedDt))
+{
+    collectedAtUtc = parsedDt.ToUniversalTime();
+}
+
+var payload = new
+{
+    EquipmentId = equipmentId,
+    WorkOrderId = workOrderId,
+    HostName = Environment.MachineName,
+    CollectedAtUtc = collectedAtUtc,
+    Inventory = invDoc.RootElement
+};
+
+// Renova o token CSRF apos o login para acompanhar o cookie autenticado da sessao
+using var postLoginCsrfResp = await http.GetAsync("api/v1/security/csrf");
+postLoginCsrfResp.EnsureSuccessStatusCode();
+var postLoginCsrfJson = await postLoginCsrfResp.Content.ReadFromJsonAsync<JsonElement>();
+var postLoginRequestToken = postLoginCsrfJson.TryGetProperty("requestToken", out var postRt) ? postRt.GetString() : null;
+if (string.IsNullOrWhiteSpace(postLoginRequestToken))
+{
+    Console.Error.WriteLine("Não foi possível renovar requestToken CSRF após o login.");
+    return 1;
+}
+http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", postLoginRequestToken);
+using var syncResp = await http.PostAsJsonAsync("api/v1/inventories", payload);
+var bodyText = await syncResp.Content.ReadAsStringAsync();
+if (!syncResp.IsSuccessStatusCode)
+{
+    Console.Error.WriteLine($"Falha ao enviar inventário ({(int)syncResp.StatusCode}): {bodyText}");
+    return 1;
+}
+
+Console.WriteLine(bodyText);
+return 0;
+

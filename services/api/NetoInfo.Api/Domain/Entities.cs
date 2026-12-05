@@ -100,3 +100,18 @@ public sealed class WorkOrderStatusHistory
     public string ChangedByUserId { get; set; } = "";
     public string? Reason { get; set; }
 }
+
+public sealed class HardwareInventory
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid EquipmentId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Equipment? Equipment { get; set; }
+    public Guid? WorkOrderId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public WorkOrder? WorkOrder { get; set; }
+    public string HostName { get; set; } = "";
+    public DateTime CollectedAtUtc { get; set; } = DateTime.UtcNow;
+    public string InventoryJson { get; set; } = "{}";
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+}

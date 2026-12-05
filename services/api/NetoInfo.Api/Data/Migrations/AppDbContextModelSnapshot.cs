@@ -333,6 +333,42 @@ namespace NetoInfo.Api.Data.Migrations
                     b.ToTable("Equipment");
                 });
 
+            modelBuilder.Entity("NetoInfo.Api.Domain.HardwareInventory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CollectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("HostName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("InventoryJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.HasIndex("EquipmentId", "CollectedAtUtc");
+
+                    b.ToTable("HardwareInventories");
+                });
+
             modelBuilder.Entity("NetoInfo.Api.Domain.WorkOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -556,6 +592,24 @@ namespace NetoInfo.Api.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("NetoInfo.Api.Domain.HardwareInventory", b =>
+                {
+                    b.HasOne("NetoInfo.Api.Domain.Equipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NetoInfo.Api.Domain.WorkOrder", "WorkOrder")
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Equipment");
+
+                    b.Navigation("WorkOrder");
                 });
 
             modelBuilder.Entity("NetoInfo.Api.Domain.WorkOrder", b =>

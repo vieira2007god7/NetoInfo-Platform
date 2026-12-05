@@ -214,6 +214,76 @@ public static class ApiEndpoints
             catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrÃªncia. Recarregue a OS." }); }
             return Results.Ok(new { order.Id, order.Number, order.Status, order.Version, order.UpdatedAtUtc });
         });
-    }
+    
+        var inventories = app.MapGroup("/api/v1/inventories").RequireAuthorization("AdminOnly").RequireAntiforgery();
+        inventories.MapPost("/", async (HardwareInventoryRequest r, AppDbContext db) =>
+        {
+            var errors = RequestValidation.HardwareInventory(r);
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+
+            var equipmentItem = await db.Equipment.FirstOrDefaultAsync(x => x.Id == r.EquipmentId && x.IsActive);
+            if (equipmentItem is null)
+                return Results.BadRequest(new { error = "Equipamento inexistente ou inativo." });
+
+            if (r.WorkOrderId is not null)
+            {
+                var orderExists = await db.WorkOrders.AnyAsync(x => x.Id == r.WorkOrderId.Value);
+                if (!orderExists)
+                    return Results.BadRequest(new { error = "Ordem de serviÃ§o inexistente." });
+            }
+
+            var now = DateTime.UtcNow;
+            var collectedUtc = r.CollectedAtUtc?.ToUniversalTime() ?? now;
+            var hostName = string.IsNullOrWhiteSpace(r.HostName) ? Environment.MachineName : r.HostName.Trim();
+
+            var record = new HardwareInventory
+            {
+                EquipmentId = r.EquipmentId,
+                WorkOrderId = r.WorkOrderId,
+                HostName = hostName,
+                CollectedAtUtc = collectedUtc,
+                InventoryJson = r.Inventory.GetRawText(),
+                CreatedAtUtc = now
+            };
+
+            db.HardwareInventories.Add(record);
+            await db.SaveChangesAsync();
+            return Results.Created($"/api/v1/inventories/{record.Id}", new
+            {
+                record.Id,
+                record.EquipmentId,
+                record.WorkOrderId,
+                record.HostName,
+                record.CollectedAtUtc,
+                record.CreatedAtUtc
+            });
+        });
+
+        equipment.MapGet("/{id:guid}/inventories", async (Guid id, AppDbContext db, int? limit) =>
+        {
+            var exists = await db.Equipment.AsNoTracking().AnyAsync(x => x.Id == id);
+            if (!exists) return Results.NotFound();
+
+            var take = Math.Clamp(limit ?? 20, 1, 100);
+            var items = await db.HardwareInventories.AsNoTracking()
+                .Where(x => x.EquipmentId == id)
+                .OrderByDescending(x => x.CollectedAtUtc)
+                .Take(take)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EquipmentId,
+                    x.WorkOrderId,
+                    x.HostName,
+                    x.CollectedAtUtc,
+                    x.CreatedAtUtc,
+                    x.InventoryJson
+                })
+                .ToListAsync();
+
+            return Results.Ok(items);
+        });
+}
 
 }
+
