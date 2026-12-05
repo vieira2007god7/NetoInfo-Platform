@@ -155,4 +155,17 @@ etoinfo intocado).
 etoinfo_test (PROD_DB_TOUCHED=False).
 ##### Telemetria HardwareInventories em netoinfo_test (NETOINFO-METRICS-20261205)
 * Consulta direta em public."HardwareInventories" (	otal|latest_collected_utc|max_jsonb_bytes): $metricsLine (PROD_DB_TOUCHED=False).
+---
+### Fechamento de Dia e Retomada Multi-Conta (NETOINFO-EOD-CHECKPOINT-20261205)
+* **Branch & HEAD:** develop @ $headFull ($headShort) sincronizado com origin/develop.
+* **Banco de Dados:** Ambiente isolado 
+etoinfo_test (PostgreSQL 17) validado; telemetria em public."HardwareInventories" (	otal|latest_collected_utc|max_jsonb_bytes): 3|2026-12-05 14:06:36.350709-03|77. Banco de produção 
+etoinfo intocado (PROD_DB_TOUCHED=False).
+* **Testes e Builds:** 49/49 testes unitários (NetoInfo.Api.UnitTests) e 20/20 testes de integração/segurança (NetoInfo.Api.Tests, incluindo fluxo E2E autenticado com renovação de CSRF POST /api/v1/inventories -> GET /api/v1/equipment/{id}/inventories) aprovados em Release; builds/typechecks de pps\web e pps\mobile verdes.
+* **Como retomar em qualquer conta/máquina:**
+  1. Clonar/atualizar o repositório e fazer git checkout develop && git pull origin develop.
+  2. Configurar NETOINFO_TEST_CONNECTION apontando exclusivamente para 
+etoinfo_test (nunca para 
+etoinfo) e rodar dotnet test em Release.
+  3. Avançar na expansão funcional de ordens de serviço (WorkOrders) e equipamentos em pps\web e pps\mobile.
 
