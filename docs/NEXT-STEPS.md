@@ -136,3 +136,13 @@ O repositorio e a fonte oficial da verdade. Antes de retomar, ler README.md, est
 2. Revisar os backups antigos em docs\ (*.backup-*) para decidir se devem permanecer na arvore ou ser organizados/limpos em commit proprio.
 3. Manter este checkpoint atualizado apos cada marco tecnico relevante.
 <!-- END NETOINFO-UPDATE-20261205 -->
+<!-- BEGIN NETOINFO-UPDATE-20261205-B -->
+### Fechamento de docs e limpeza de backups
+- HEAD atual em develop e origin/develop: a8e2ff0c4dbf2a0547ffcc77f6a7d687254b906a (a8e2ff0)
+- Documentacao atualizada (a8e2ff0) e 11 backups movidos para docs\_archive\ e publicados no remoto.
+- Suites de teste: 49/49 unitarios (NetoInfo.Api.UnitTests) e 19/19 integracao/seguranca (NetoInfo.Api.Tests) aprovados em Release.
+
+### Proxima frente tecnica
+1. Executar fluxo E2E completo (CSRF -> login -> renovacao CSRF -> POST /api/v1/inventories -> GET /api/v1/equipment/{id:guid}/inventories) contra netoinfo_test sem tocar em netoinfo.
+2. Expandir cobertura funcional de ordens de servico e equipamentos nas interfaces web e mobile.
+<!-- END NETOINFO-UPDATE-20261205-B -->
