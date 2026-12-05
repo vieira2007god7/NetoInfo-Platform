@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -28,10 +28,10 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var user = await users.FindByEmailAsync(request.Email.Trim());
             if (user is null || !user.IsActive)
-                return Results.Problem(statusCode: 401, title: "Credenciais inválidas.");
+                return Results.Problem(statusCode: 401, title: "Credenciais invÃ¡lidas.");
             var result = await signIn.PasswordSignInAsync(user, request.Password, true, true);
             if (!result.Succeeded)
-                return Results.Problem(statusCode: 401, title: "Credenciais inválidas.");
+                return Results.Problem(statusCode: 401, title: "Credenciais invÃ¡lidas.");
             user.LastLoginAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync();
             return Results.Ok(new { authenticated = true, email = user.Email });
@@ -66,7 +66,7 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var normalizedDocument = WorkOrderRules.NormalizeDocument(r.DocumentNumber);
             if (normalizedDocument is not null && await db.Clients.AnyAsync(x => x.DocumentNumberNormalized == normalizedDocument))
-                return Results.Conflict(new { error = "Documento já cadastrado." });
+                return Results.Conflict(new { error = "Documento jÃ¡ cadastrado." });
             var item = new Client { Name = r.Name.Trim(), DocumentType = WorkOrderRules.Clean(r.DocumentType),
                 DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber), DocumentNumberNormalized = normalizedDocument, Email = WorkOrderRules.Clean(r.Email),
                 Phone = WorkOrderRules.Clean(r.Phone), Notes = WorkOrderRules.Clean(r.Notes) };
@@ -82,7 +82,7 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var normalizedDocument = WorkOrderRules.NormalizeDocument(r.DocumentNumber);
             if (normalizedDocument is not null && await db.Clients.AnyAsync(x => x.Id != id && x.DocumentNumberNormalized == normalizedDocument))
-                return Results.Conflict(new { error = "Documento já cadastrado." });
+                return Results.Conflict(new { error = "Documento jÃ¡ cadastrado." });
             item.Name = r.Name.Trim(); item.DocumentType = WorkOrderRules.Clean(r.DocumentType);
             item.DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber); item.DocumentNumberNormalized = normalizedDocument; item.Email = WorkOrderRules.Clean(r.Email);
             item.Phone = WorkOrderRules.Clean(r.Phone); item.Notes = WorkOrderRules.Clean(r.Notes); item.UpdatedAtUtc = DateTime.UtcNow;
@@ -144,8 +144,8 @@ public static class ApiEndpoints
                 .OrderByDescending(x => x.OpenedAtUtc).ToListAsync()));
         orders.MapGet("/{id:guid}", async (Guid id, AppDbContext db) =>
         {
-            var item = await db.WorkOrders.AsNoTracking().Include(x => x.Items)
-                .Include(x => x.StatusHistory).FirstOrDefaultAsync(x => x.Id == id);
+            var item = await db.WorkOrders.AsNoTracking().Include(x => x.Items).AsSplitQuery()
+                .Include(x => x.StatusHistory).AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id);
             return item is null ? Results.NotFound() : Results.Ok(item);
         });
         orders.MapPost("/", async (WorkOrderRequest r, AppDbContext db, ClaimsPrincipal principal) =>
@@ -172,16 +172,16 @@ public static class ApiEndpoints
             order.StatusHistory.Add(new WorkOrderStatusHistory { PreviousStatus = null,
                 NewStatus = WorkOrderStatus.Open, ChangedAtUtc = now,
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
-                Reason = "Abertura da ordem de serviço." });
+                Reason = "Abertura da ordem de serviÃ§o." });
             db.WorkOrders.Add(order); await db.SaveChangesAsync();
             return Results.Created($"/api/v1/work-orders/{order.Id}", order);
         });
         orders.MapPost("/{id:guid}/items", async (Guid id, WorkOrderItemRequest r, AppDbContext db) =>
         {
-            var order = await db.WorkOrders.Include(x => x.Items).FirstOrDefaultAsync(x => x.Id == id);
+            var order = await db.WorkOrders.Include(x => x.Items).AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id);
             if (order is null) return Results.NotFound();
             if (order.Status is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled)
-                return Results.Conflict(new { error = "Não é permitido alterar itens de uma OS terminal." });
+                return Results.Conflict(new { error = "NÃ£o Ã© permitido alterar itens de uma OS terminal." });
             if (!WorkOrderRules.TryCalculateItemTotal(
                 r.ItemType, r.Description, r.Quantity, r.UnitPrice, r.Discount,
                 out var total, out var error))
@@ -199,9 +199,9 @@ public static class ApiEndpoints
             if (order is null) return Results.NotFound();
             var errors = RequestValidation.Status(r);
             if (errors.Count > 0) return Results.ValidationProblem(errors);
-            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra operação. Atualize os dados.", currentVersion = order.Version });
+            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra operaÃ§Ã£o. Atualize os dados.", currentVersion = order.Version });
             if (!WorkOrderRules.CanTransition(order.Status, r.NewStatus))
-                return Results.Conflict(new { error = $"Transição inválida: {order.Status} → {r.NewStatus}." });
+                return Results.Conflict(new { error = $"TransiÃ§Ã£o invÃ¡lida: {order.Status} â†’ {r.NewStatus}." });
             var previous = order.Status; var now = DateTime.UtcNow;
             order.Status = r.NewStatus; order.UpdatedAtUtc = now; order.Version = Guid.NewGuid();
             if (r.NewStatus is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled) order.ClosedAtUtc = now;
@@ -211,7 +211,7 @@ public static class ApiEndpoints
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
                 Reason = WorkOrderRules.Clean(r.Reason) });
             try { await db.SaveChangesAsync(); }
-            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrência. Recarregue a OS." }); }
+            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrÃªncia. Recarregue a OS." }); }
             return Results.Ok(new { order.Id, order.Number, order.Status, order.Version, order.UpdatedAtUtc });
         });
     }

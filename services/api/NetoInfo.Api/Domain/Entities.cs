@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace NetoInfo.Api.Domain;
 
@@ -78,6 +78,7 @@ public sealed class WorkOrderItem
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid WorkOrderId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public WorkOrder? WorkOrder { get; set; }
     public WorkOrderItemType ItemType { get; set; }
     public string DescriptionSnapshot { get; set; } = "";
@@ -91,6 +92,7 @@ public sealed class WorkOrderStatusHistory
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid WorkOrderId { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public WorkOrder? WorkOrder { get; set; }
     public WorkOrderStatus? PreviousStatus { get; set; }
     public WorkOrderStatus NewStatus { get; set; }
