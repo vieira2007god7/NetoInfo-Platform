@@ -150,4 +150,7 @@ O repositorio e a fonte oficial da verdade. Antes de retomar, ler README.md, est
 * InventoryEndpointsTests validado com 3/3 testes aprovados em Release (PROD_DB_TOUCHED=False, banco 
 etoinfo intocado).
 * Testes de API (UnitTests e Integration/Security) e builds de pps\web e pps\mobile verificados.
+##### E2E Autenticado em netoinfo_test Validado (NETOINFO-E2E-POSTGRES-20261205)
+* Fluxo completo (GET /api/v1/security/csrf -> POST /api/v1/security/login -> renovacao CSRF -> POST /api/v1/inventories -> GET /api/v1/equipment/{id}/inventories) aprovado (1/1) em Release contra 
+etoinfo_test (PROD_DB_TOUCHED=False).
 
