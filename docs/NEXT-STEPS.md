@@ -153,4 +153,6 @@ etoinfo intocado).
 ##### E2E Autenticado em netoinfo_test Validado (NETOINFO-E2E-POSTGRES-20261205)
 * Fluxo completo (GET /api/v1/security/csrf -> POST /api/v1/security/login -> renovacao CSRF -> POST /api/v1/inventories -> GET /api/v1/equipment/{id}/inventories) aprovado (1/1) em Release contra 
 etoinfo_test (PROD_DB_TOUCHED=False).
+##### Telemetria HardwareInventories em netoinfo_test (NETOINFO-METRICS-20261205)
+* Consulta direta em public."HardwareInventories" (	otal|latest_collected_utc|max_jsonb_bytes): $metricsLine (PROD_DB_TOUCHED=False).
 
