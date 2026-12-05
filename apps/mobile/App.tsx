@@ -1,4 +1,304 @@
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
-const cards = [["01","Meus atendimentos","Consulte o andamento de serviços."],["02","Diagnóstico","Relatórios técnicos vinculados ao equipamento."],["03","Orçamentos","Acompanhe serviços e aprovações."],["04","Catálogo","Produtos e equipamentos disponíveis."]];
-export default function App(){return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content"/><ScrollView contentContainerStyle={s.container}><Text style={s.brand}>NETOINFO<Text style={s.dot}>.</Text></Text><Text style={s.kicker}>TECNOLOGIA E MANUTENÇÃO</Text><View style={s.hero}><Text style={s.label}>PLATAFORMA NETOINFO</Text><Text style={s.title}>Tecnologia sob controle.</Text><Text style={s.subtitle}>Atendimento, diagnóstico e gestão em um só lugar.</Text></View><Text style={s.section}>ACESSO RÁPIDO</Text>{cards.map(([n,t,d])=><View key={n} style={s.card}><Text style={s.number}>{n}</Text><View style={s.body}><Text style={s.cardTitle}>{t}</Text><Text style={s.description}>{d}</Text></View></View>)}<Text style={s.foot}>VERSÃO 0.1.0 · FUNDAÇÃO EM DESENVOLVIMENTO</Text></ScrollView></SafeAreaView>}
-const s=StyleSheet.create({safe:{flex:1,backgroundColor:"#0b1220"},container:{padding:24,paddingTop:30},brand:{color:"#f1f6fa",fontSize:24,fontWeight:"900",letterSpacing:3},dot:{color:"#4cc4cb"},kicker:{color:"#71869c",fontSize:9,letterSpacing:2,marginTop:4},hero:{paddingVertical:54},label:{color:"#4cc4cb",fontSize:10,letterSpacing:2},title:{color:"#f1f6fa",fontSize:42,fontWeight:"800",lineHeight:47,marginTop:18},subtitle:{color:"#a9b9ca",fontSize:15,lineHeight:24,marginTop:14},section:{color:"#4cc4cb",fontSize:10,letterSpacing:2,marginBottom:14},card:{borderWidth:1,borderColor:"#29384d",backgroundColor:"#111d2e",padding:18,marginBottom:10,flexDirection:"row",gap:16},number:{color:"#4cc4cb",fontSize:12,fontWeight:"700"},body:{flex:1},cardTitle:{color:"#eef3f8",fontSize:16,fontWeight:"700"},description:{color:"#9eafc2",fontSize:12,lineHeight:19,marginTop:5},foot:{color:"#71869c",fontSize:9,letterSpacing:1,marginTop:34,marginBottom:20}});
+﻿import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  View
+} from "react-native";
+
+interface InventoryEntry {
+  id: string;
+  equipmentId: string;
+  workOrderId: string | null;
+  hostName: string;
+  collectedAtUtc: string;
+  inventoryJson: string;
+}
+
+const cards = [
+  ["01", "Meus atendimentos", "Consulte o andamento de servicos."],
+  ["02", "Diagnostico", "Relatorios tecnicos vinculados ao equipamento."],
+  ["03", "Orcamentos", "Acompanhe servicos e aprovacoes."],
+  ["04", "Catalogo", "Produtos e equipamentos disponiveis."]
+] as const;
+
+export default function App() {
+  const [apiUrl, setApiUrl] = useState("http://127.0.0.1:5080");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [equipmentId, setEquipmentId] = useState("");
+  const [csrfToken, setCsrfToken] = useState<string | null>(null);
+  const [sessionUser, setSessionUser] = useState<string | null>(null);
+  const [inventories, setInventories] = useState<InventoryEntry[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("Pronto para conectar na API.");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const normalizedBase = () => apiUrl.trim().replace(/\/+$/, "");
+
+  const fetchCsrf = async (base: string): Promise<string> => {
+    const res = await fetch(`${base}/api/v1/security/csrf`, {
+      method: "GET",
+      credentials: "include"
+    });
+    if (!res.ok) {
+      throw new Error(`Falha ao obter CSRF (${res.status}).`);
+    }
+    const data = (await res.json()) as { requestToken?: string };
+    if (!data.requestToken) {
+      throw new Error("Servidor nao retornou requestToken.");
+    }
+    setCsrfToken(data.requestToken);
+    return data.requestToken;
+  };
+
+  const handleLoginAndSession = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      if (!email.trim() || !password) throw new Error("Informe e-mail e senha.");
+
+      const token1 = await fetchCsrf(base);
+      const loginRes = await fetch(`${base}/api/v1/security/login`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": token1
+        },
+        body: JSON.stringify({ email: email.trim(), password })
+      });
+      if (!loginRes.ok) {
+        const txt = await loginRes.text();
+        throw new Error(txt || `Falha no login (${loginRes.status}).`);
+      }
+
+      await fetchCsrf(base);
+      const meRes = await fetch(`${base}/api/v1/security/me`, {
+        method: "GET",
+        credentials: "include"
+      });
+      if (meRes.ok) {
+        const me = (await meRes.json()) as { authenticated?: boolean; email?: string | null };
+        setSessionUser(me.authenticated ? (me.email ?? email.trim()) : email.trim());
+      } else {
+        setSessionUser(email.trim());
+      }
+      setStatusMsg("Sessao autenticada e token CSRF renovado.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao autenticar.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadInventories = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      const eq = equipmentId.trim();
+      if (!base) throw new Error("Informe a URL base da API.");
+      if (!eq) throw new Error("Informe o UUID do equipamento.");
+
+      const headers: Record<string, string> = {};
+      if (csrfToken) {
+        headers["X-CSRF-TOKEN"] = csrfToken;
+      }
+
+      const res = await fetch(`${base}/api/v1/equipment/${encodeURIComponent(eq)}/inventories?limit=10`, {
+        method: "GET",
+        credentials: "include",
+        headers
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao buscar inventarios (${res.status}).`);
+      }
+      const list = (await res.json()) as InventoryEntry[];
+      setInventories(Array.isArray(list) ? list : []);
+      setStatusMsg(`Inventarios carregados: ${Array.isArray(list) ? list.length : 0}.`);
+    } catch (err) {
+      setInventories([]);
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao consultar inventarios.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={s.safe}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView contentContainerStyle={s.container}>
+        <Text style={s.brand}>
+          NETOINFO<Text style={s.dot}>.</Text>
+        </Text>
+        <Text style={s.kicker}>TECNOLOGIA E MANUTENCAO</Text>
+
+        <View style={s.hero}>
+          <Text style={s.label}>PLATAFORMA NETOINFO</Text>
+          <Text style={s.title}>Tecnologia sob controle.</Text>
+          <Text style={s.subtitle}>Atendimento, diagnostico e gestao em um so lugar.</Text>
+        </View>
+
+        <Text style={s.section}>ACESSO RAPIDO</Text>
+        {cards.map(([n, t, d]) => (
+          <View key={n} style={s.card}>
+            <Text style={s.number}>{n}</Text>
+            <View style={s.body}>
+              <Text style={s.cardTitle}>{t}</Text>
+              <Text style={s.description}>{d}</Text>
+            </View>
+          </View>
+        ))}
+
+        <Text style={[s.section, { marginTop: 24 }]}>API & INVENTARIOS</Text>
+        <View style={s.box}>
+          <Text style={s.fieldLabel}>URL da API</Text>
+          <TextInput
+            style={s.input}
+            value={apiUrl}
+            onChangeText={setApiUrl}
+            autoCapitalize="none"
+            placeholder="http://127.0.0.1:5080"
+            placeholderTextColor="#71869c"
+          />
+
+          <Text style={s.fieldLabel}>E-mail</Text>
+          <TextInput
+            style={s.input}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="admin@netoinfo.local"
+            placeholderTextColor="#71869c"
+          />
+
+          <Text style={s.fieldLabel}>Senha</Text>
+          <TextInput
+            style={s.input}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="********"
+            placeholderTextColor="#71869c"
+          />
+
+          <Pressable style={s.btn} onPress={() => void handleLoginAndSession()} disabled={busy}>
+            <Text style={s.btnText}>{busy ? "Processando..." : "Entrar & Renovar CSRF"}</Text>
+          </Pressable>
+
+          <Text style={s.fieldLabel}>Equipment ID (UUID)</Text>
+          <TextInput
+            style={s.input}
+            value={equipmentId}
+            onChangeText={setEquipmentId}
+            autoCapitalize="none"
+            placeholder="00000000-0000-0000-0000-000000000000"
+            placeholderTextColor="#71869c"
+          />
+
+          <Pressable style={[s.btn, s.btnAlt]} onPress={() => void handleLoadInventories()} disabled={busy}>
+            <Text style={s.btnText}>Buscar Inventarios</Text>
+          </Pressable>
+
+          {busy && <ActivityIndicator color="#4cc4cb" style={{ marginTop: 10 }} />}
+          <Text style={s.meta}>
+            Sessao: {sessionUser ?? "Nao autenticada"} · CSRF: {csrfToken ? "Ativo" : "Pendente"}
+          </Text>
+          <Text style={s.status}>{statusMsg}</Text>
+          {errorMsg && <Text style={s.error}>{errorMsg}</Text>}
+
+          {inventories.map((inv) => (
+            <View key={inv.id} style={s.invItem}>
+              <Text style={s.invTitle}>
+                {inv.hostName} · {inv.collectedAtUtc}
+              </Text>
+              <Text style={s.invJson} numberOfLines={6}>
+                {inv.inventoryJson}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={s.foot}>VERSAO 0.1.0 · FUNDACAO EM DESENVOLVIMENTO</Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#0b1220" },
+  container: { padding: 24, paddingTop: 30 },
+  brand: { color: "#f1f6fa", fontSize: 24, fontWeight: "900", letterSpacing: 3 },
+  dot: { color: "#4cc4cb" },
+  kicker: { color: "#71869c", fontSize: 9, letterSpacing: 2, marginTop: 4 },
+  hero: { paddingVertical: 36 },
+  label: { color: "#4cc4cb", fontSize: 10, letterSpacing: 2 },
+  title: { color: "#f1f6fa", fontSize: 38, fontWeight: "800", lineHeight: 43, marginTop: 14 },
+  subtitle: { color: "#a9b9ca", fontSize: 15, lineHeight: 24, marginTop: 12 },
+  section: { color: "#4cc4cb", fontSize: 10, letterSpacing: 2, marginBottom: 14 },
+  card: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#111d2e",
+    padding: 18,
+    marginBottom: 10,
+    flexDirection: "row",
+    gap: 16
+  },
+  number: { color: "#4cc4cb", fontSize: 12, fontWeight: "700" },
+  body: { flex: 1 },
+  cardTitle: { color: "#eef3f8", fontSize: 16, fontWeight: "700" },
+  description: { color: "#9eafc2", fontSize: 12, lineHeight: 19, marginTop: 5 },
+  box: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#111d2e",
+    padding: 16,
+    gap: 8
+  },
+  fieldLabel: { color: "#9eafc2", fontSize: 11, fontWeight: "600", marginTop: 4 },
+  input: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#0b1220",
+    color: "#f1f6fa",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 13
+  },
+  btn: {
+    backgroundColor: "#4cc4cb",
+    paddingVertical: 11,
+    alignItems: "center",
+    marginTop: 8
+  },
+  btnAlt: {
+    backgroundColor: "#1e3a4c",
+    borderWidth: 1,
+    borderColor: "#4cc4cb"
+  },
+  btnText: { color: "#0b1220", fontWeight: "700", fontSize: 13 },
+  meta: { color: "#a9b9ca", fontSize: 11, marginTop: 8 },
+  status: { color: "#4cc4cb", fontSize: 12 },
+  error: { color: "#ff7b7b", fontSize: 12 },
+  invItem: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#0b1220",
+    padding: 10,
+    marginTop: 8
+  },
+  invTitle: { color: "#eef3f8", fontSize: 12, fontWeight: "700" },
+  invJson: { color: "#9eafc2", fontSize: 11, marginTop: 4 },
+  foot: { color: "#71869c", fontSize: 9, letterSpacing: 1, marginTop: 34, marginBottom: 20 }
+});
