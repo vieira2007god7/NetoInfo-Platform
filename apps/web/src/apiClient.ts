@@ -206,6 +206,9 @@ export const netoinfoApi = {
       body: JSON.stringify(payload)
     });
   },
+  getInventory(inventoryId: string): Promise<EquipmentInventoryDto> {
+    return apiRequest<EquipmentInventoryDto>("/api/v1/inventories/" + encodeURIComponent(inventoryId));
+  },
   listWorkOrderInventories(workOrderId: string, limit = 20): Promise<EquipmentInventoryDto[]> {
     const safeLimit = Math.max(1, Math.min(100, limit));
     return apiRequest<EquipmentInventoryDto[]>("/api/v1/work-orders/" + encodeURIComponent(workOrderId) + "/inventories?limit=" + safeLimit);

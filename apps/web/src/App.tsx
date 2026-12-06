@@ -104,6 +104,7 @@ export default function App() {
   const [selectedInventoryEqId, setSelectedInventoryEqId] = useState<string | null>(null);
   const [equipmentInventories, setEquipmentInventories] = useState<EquipmentInventoryDto[]>([]);
   const [workOrderInventories, setWorkOrderInventories] = useState<EquipmentInventoryDto[]>([]);
+  const [selectedInventoryDetail, setSelectedInventoryDetail] = useState<EquipmentInventoryDto | null>(null);
   const [loadingInventories, setLoadingInventories] = useState(false);
 
   // Ordens de Servico
@@ -513,7 +514,7 @@ export default function App() {
       </header>
 
       <section className="hero compact-hero">
-        <p className="eyebrow">PAINEL OPERACIONAL Â· V0.2.0</p>
+        <p className="eyebrow">PAINEL OPERACIONAL Ã‚Â· V0.2.0</p>
         <h1>
           Controle tecnico.
           <br />
@@ -525,7 +526,7 @@ export default function App() {
         </p>
         <div className="hero-foot">
           <span>01 / FUNDACAO E OPERACAO</span>
-          <span>WINDOWS Â· WEB Â· ANDROID Â· iOS</span>
+          <span>WINDOWS Ã‚Â· WEB Ã‚Â· ANDROID Ã‚Â· iOS</span>
         </div>
       </section>
 
@@ -957,7 +958,7 @@ export default function App() {
                                 {h.previousStatus ? `${STATUS_LABELS[h.previousStatus]} -> ` : ""}
                                 {STATUS_LABELS[h.newStatus]}
                               </strong>
-                              {h.reason && <span className="muted"> â€” {h.reason}</span>}
+                              {h.reason && <span className="muted"> Ã¢â‚¬â€ {h.reason}</span>}
                             </div>
                             <small className="mono">{formatDate(h.changedAtUtc)}</small>
                           </li>
@@ -1247,8 +1248,8 @@ export default function App() {
       )}
 
       <footer id="status">
-        <span>NETOINFO PLATFORM Â· V0.2.0</span>
-        <span>AMBIENTE DE DESENVOLVIMENTO Â· PAINEL ADMINISTRATIVO</span>
+        <span>NETOINFO PLATFORM Ã‚Â· V0.2.0</span>
+        <span>AMBIENTE DE DESENVOLVIMENTO Ã‚Â· PAINEL ADMINISTRATIVO</span>
       </footer>
     </main>
   );
