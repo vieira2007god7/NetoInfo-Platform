@@ -28,10 +28,10 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var user = await users.FindByEmailAsync(request.Email.Trim());
             if (user is null || !user.IsActive)
-                return Results.Problem(statusCode: 401, title: "Credenciais invÃƒÆ’Ã‚Â¡lidas.");
+                return Results.Problem(statusCode: 401, title: "Credenciais invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lidas.");
             var result = await signIn.PasswordSignInAsync(user, request.Password, true, true);
             if (!result.Succeeded)
-                return Results.Problem(statusCode: 401, title: "Credenciais invÃƒÆ’Ã‚Â¡lidas.");
+                return Results.Problem(statusCode: 401, title: "Credenciais invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lidas.");
             user.LastLoginAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync();
             return Results.Ok(new { authenticated = true, email = user.Email });
@@ -66,7 +66,7 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var normalizedDocument = WorkOrderRules.NormalizeDocument(r.DocumentNumber);
             if (normalizedDocument is not null && await db.Clients.AnyAsync(x => x.DocumentNumberNormalized == normalizedDocument))
-                return Results.Conflict(new { error = "Documento jÃƒÆ’Ã‚Â¡ cadastrado." });
+                return Results.Conflict(new { error = "Documento jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ cadastrado." });
             var item = new Client { Name = r.Name.Trim(), DocumentType = WorkOrderRules.Clean(r.DocumentType),
                 DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber), DocumentNumberNormalized = normalizedDocument, Email = WorkOrderRules.Clean(r.Email),
                 Phone = WorkOrderRules.Clean(r.Phone), Notes = WorkOrderRules.Clean(r.Notes) };
@@ -82,7 +82,7 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var normalizedDocument = WorkOrderRules.NormalizeDocument(r.DocumentNumber);
             if (normalizedDocument is not null && await db.Clients.AnyAsync(x => x.Id != id && x.DocumentNumberNormalized == normalizedDocument))
-                return Results.Conflict(new { error = "Documento jÃƒÆ’Ã‚Â¡ cadastrado." });
+                return Results.Conflict(new { error = "Documento jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ cadastrado." });
             item.Name = r.Name.Trim(); item.DocumentType = WorkOrderRules.Clean(r.DocumentType);
             item.DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber); item.DocumentNumberNormalized = normalizedDocument; item.Email = WorkOrderRules.Clean(r.Email);
             item.Phone = WorkOrderRules.Clean(r.Phone); item.Notes = WorkOrderRules.Clean(r.Notes); item.UpdatedAtUtc = DateTime.UtcNow;
@@ -172,7 +172,7 @@ public static class ApiEndpoints
             order.StatusHistory.Add(new WorkOrderStatusHistory { PreviousStatus = null,
                 NewStatus = WorkOrderStatus.Open, ChangedAtUtc = now,
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
-                Reason = "Abertura da ordem de serviÃƒÆ’Ã‚Â§o." });
+                Reason = "Abertura da ordem de serviÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o." });
             db.WorkOrders.Add(order); await db.SaveChangesAsync();
             return Results.Created($"/api/v1/work-orders/{order.Id}", order);
         });
@@ -181,7 +181,7 @@ public static class ApiEndpoints
             var order = await db.WorkOrders.Include(x => x.Items).AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id);
             if (order is null) return Results.NotFound();
             if (order.Status is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled)
-                return Results.Conflict(new { error = "NÃƒÆ’Ã‚Â£o ÃƒÆ’Ã‚Â© permitido alterar itens de uma OS terminal." });
+                return Results.Conflict(new { error = "NÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© permitido alterar itens de uma OS terminal." });
             if (!WorkOrderRules.TryCalculateItemTotal(
                 r.ItemType, r.Description, r.Quantity, r.UnitPrice, r.Discount,
                 out var total, out var error))
@@ -199,9 +199,9 @@ public static class ApiEndpoints
             if (order is null) return Results.NotFound();
             var errors = RequestValidation.Status(r);
             if (errors.Count > 0) return Results.ValidationProblem(errors);
-            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. Atualize os dados.", currentVersion = order.Version });
+            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra operaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o. Atualize os dados.", currentVersion = order.Version });
             if (!WorkOrderRules.CanTransition(order.Status, r.NewStatus))
-                return Results.Conflict(new { error = $"TransiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o invÃƒÆ’Ã‚Â¡lida: {order.Status} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ {r.NewStatus}." });
+                return Results.Conflict(new { error = $"TransiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lida: {order.Status} ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ {r.NewStatus}." });
             var previous = order.Status; var now = DateTime.UtcNow;
             order.Status = r.NewStatus; order.UpdatedAtUtc = now; order.Version = Guid.NewGuid();
             if (r.NewStatus is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled) order.ClosedAtUtc = now;
@@ -211,8 +211,33 @@ public static class ApiEndpoints
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
                 Reason = WorkOrderRules.Clean(r.Reason) });
             try { await db.SaveChangesAsync(); }
-            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrÃƒÆ’Ã‚Âªncia. Recarregue a OS." }); }
+            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âªncia. Recarregue a OS." }); }
             return Results.Ok(new { order.Id, order.Number, order.Status, order.Version, order.UpdatedAtUtc });
+        });
+
+        orders.MapGet("/{id:guid}/inventories", async (Guid id, AppDbContext db, int? limit) =>
+        {
+            var orderExists = await db.WorkOrders.AsNoTracking().AnyAsync(x => x.Id == id);
+            if (!orderExists) return Results.NotFound();
+
+            var take = Math.Clamp(limit ?? 20, 1, 100);
+            var items = await db.HardwareInventories.AsNoTracking()
+                .Where(x => x.WorkOrderId == id)
+                .OrderByDescending(x => x.CollectedAtUtc)
+                .Take(take)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EquipmentId,
+                    x.WorkOrderId,
+                    x.HostName,
+                    x.CollectedAtUtc,
+                    x.CreatedAtUtc,
+                    x.InventoryJson
+                })
+                .ToListAsync();
+
+            return Results.Ok(items);
         });
     
         var inventories = app.MapGroup("/api/v1/inventories").RequireAuthorization("AdminOnly").RequireAntiforgery();
@@ -229,7 +254,7 @@ public static class ApiEndpoints
             {
                 var orderExists = await db.WorkOrders.AnyAsync(x => x.Id == r.WorkOrderId.Value);
                 if (!orderExists)
-                    return Results.BadRequest(new { error = "Ordem de serviÃƒÆ’Ã‚Â§o inexistente." });
+                    return Results.BadRequest(new { error = "Ordem de serviÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o inexistente." });
             }
 
             var now = DateTime.UtcNow;
@@ -249,6 +274,16 @@ public static class ApiEndpoints
             db.HardwareInventories.Add(record);
             await db.SaveChangesAsync();
             return Results.Created($"/api/v1/inventories/{record.Id}", new
+            {
+                record.Id,
+                record.EquipmentId,
+                record.WorkOrderId,
+                record.HostName,
+                record.CollectedAtUtc,
+                record.CreatedAtUtc
+            });
+        });
+
         inventories.MapGet("/{id:guid}", async (
             Guid id,
             AppDbContext db,
@@ -270,7 +305,6 @@ public static class ApiEndpoints
                 .FirstOrDefaultAsync(ct);
 
             return item is null ? Results.NotFound() : Results.Ok(item);
-        });
         });
 
         equipment.MapGet("/{id:guid}/inventories", async (Guid id, AppDbContext db, int? limit) =>
