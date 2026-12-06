@@ -258,7 +258,7 @@ public class InventoryEndpointsTests : IClassFixture<WebApplicationFactory<Progr
     [Fact]
     public async Task GetWorkOrderInventories_WithoutSession_ShouldReject()
     {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        using var client = _defaultFactory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false
         });
