@@ -1,4 +1,4 @@
-﻿import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { netoinfoApi } from "./apiClient";
 import type {
   ClientDto,
@@ -103,6 +103,7 @@ export default function App() {
   const [eqNotes, setEqNotes] = useState("");
   const [selectedInventoryEqId, setSelectedInventoryEqId] = useState<string | null>(null);
   const [equipmentInventories, setEquipmentInventories] = useState<EquipmentInventoryDto[]>([]);
+  const [workOrderInventories, setWorkOrderInventories] = useState<EquipmentInventoryDto[]>([]);
   const [loadingInventories, setLoadingInventories] = useState(false);
 
   // Ordens de Servico
