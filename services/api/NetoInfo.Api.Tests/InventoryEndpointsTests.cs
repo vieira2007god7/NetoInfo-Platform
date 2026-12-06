@@ -27,17 +27,26 @@ public sealed class NetoInfoTestDbFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        builder.ConfigureAppConfiguration((_, config) =>
+        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
+        if (!string.IsNullOrWhiteSpace(testConn))
         {
-            var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
-            if (!string.IsNullOrWhiteSpace(testConn))
+            if (!testConn.Contains("netoinfo_test", StringComparison.OrdinalIgnoreCase) ||
+                testConn.Contains("Database=netoinfo;", StringComparison.OrdinalIgnoreCase))
             {
+                throw new InvalidOperationException("Seguranca: NetoInfoTestDbFactory so pode usar o banco netoinfo_test.");
+            }
+
+            builder.UseSetting("ConnectionStrings:NetoInfo", testConn);
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.Sources.Clear();
+                config.AddEnvironmentVariables();
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:NetoInfo"] = testConn
                 });
-            }
-        });
+            });
+        }
     }
 
     public async Task<Guid> EnsureSeededAdminAndEquipmentAsync()
@@ -47,7 +56,15 @@ public sealed class NetoInfoTestDbFactory : WebApplicationFactory<Program>
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        await db.Database.EnsureCreatedAsync();
+        var pending = await db.Database.GetPendingMigrationsAsync();
+        if (pending.Any())
+        {
+            await db.Database.MigrateAsync();
+        }
+        else
+        {
+            await db.Database.EnsureCreatedAsync();
+        }
 
         const string adminRole = "Admin";
         if (!await roleManager.RoleExistsAsync(adminRole))

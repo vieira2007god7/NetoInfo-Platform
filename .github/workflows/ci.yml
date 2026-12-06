@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -18,6 +18,20 @@ jobs:
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: netoinfo_test
+          POSTGRES_USER: netoinfo_test_app
+          POSTGRES_PASSWORD: ci_netoinfo_test_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -32,6 +46,8 @@ jobs:
         run: dotnet build services/api/NetoInfo.Api/NetoInfo.Api.csproj --configuration Release --no-restore
 
       - name: Run API unit tests
+        env:
+          NETOINFO_TEST_CONNECTION: "Host=127.0.0.1;Port=5432;Database=netoinfo_test;Username=netoinfo_test_app;Password=ci_netoinfo_test_pw"
         run: dotnet test tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj --configuration Release
 
   windows-agent:
