@@ -9,8 +9,8 @@ using NetoInfo.Api.Domain;
 
 namespace NetoInfo.Api.UnitTests;
 
+[Collection("NetoInfoRealAuth")]
 public sealed class BusinessEndpointsIntegrationTests(NetoInfoRealAuthTestFactory factory)
-    : IClassFixture<NetoInfoRealAuthTestFactory>
 {
     private readonly NetoInfoRealAuthTestFactory _factory = factory;
 

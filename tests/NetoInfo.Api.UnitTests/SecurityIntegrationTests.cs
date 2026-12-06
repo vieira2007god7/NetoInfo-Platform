@@ -148,8 +148,14 @@ public sealed class NetoInfoRealAuthTestFactory : WebApplicationFactory<Program>
     }
 }
 
+[CollectionDefinition("NetoInfoRealAuth")]
+public sealed class NetoInfoRealAuthCollection
+    : ICollectionFixture<NetoInfoRealAuthTestFactory>
+{
+}
+
+[Collection("NetoInfoRealAuth")]
 public sealed class SecurityIntegrationTests(NetoInfoRealAuthTestFactory factory)
-    : IClassFixture<NetoInfoRealAuthTestFactory>
 {
     private readonly NetoInfoRealAuthTestFactory _factory = factory;
 
