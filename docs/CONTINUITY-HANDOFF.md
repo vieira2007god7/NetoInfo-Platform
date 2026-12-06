@@ -120,3 +120,89 @@ Resultado informado pelo usuario:
 Este checkpoint atualiza a documentacao local.
 Nao declara commit ou push concluido.
 A publicacao deve ocorrer somente depois da revisao dos arquivos e da verificacao de segredos.
+
+<!-- BEGIN NETOINFO-HANDOFF-20261206 -->
+## CHECKPOINT VIGENTE DE RETOMADA - 06/12/2026
+
+### Fonte oficial
+- Repositório: https://github.com/vieira2007god7/NetoInfo-Platform
+- Branch: develop.
+- HEAD confirmado: 8d398bf93327ba165b954df55a92b3c105d65b09.
+- Última verificação: árvore limpa e HEAD local igual a origin/develop.
+- Commit: fix(tests): serialize shared PostgreSQL integration fixture.
+- CI global: Sucesso.
+- Actions: https://github.com/vieira2007god7/NetoInfo-Platform/actions/runs/47672300471.
+
+### Arquitetura
+- API: ASP.NET Core .NET 10.
+- ORM: Entity Framework Core 10.
+- Banco: PostgreSQL 17.
+- Web: React/TypeScript/Vite.
+- Mobile: React Native/Expo.
+- Agent: C#/.NET 10.
+- Produto modular com prioridade em diagnósticos Windows, inventário, manutenção e gestão de serviços.
+
+### Correção técnica mais recente
+Duas classes xUnit que compartilhavam a mesma factory PostgreSQL passaram a utilizar uma collection compartilhada, eliminando a inicialização concorrente da factory e das migrations.
+
+Arquivos:
+- tests/NetoInfo.Api.UnitTests/SecurityIntegrationTests.cs
+- tests/NetoInfo.Api.UnitTests/BusinessEndpointsIntegrationTests.cs
+
+Resultado local:
+- 49/49 testes aprovados.
+- Build Release aprovado.
+- CI global aprovado após publicação.
+
+### Bancos e segurança
+- netoinfo é o banco de desenvolvimento e nunca deve ser usado pelos testes.
+- netoinfo_test é o banco isolado de testes.
+- Role de testes conhecida: netoinfo_test_app.
+- A configuração de conexão pode depender de variável local NETOINFO_TEST_CONNECTION e credencial protegida por DPAPI.
+- Não transportar DPAPI, senhas, tokens ou connection strings entre contas.
+- Em outra máquina, configurar uma credencial própria e segura para netoinfo_test.
+- Antes de testes com PostgreSQL, validar banco, host, porta e usuário efetivos.
+- Nunca exibir a connection string ou senha.
+- Não executar migrations ou operações destrutivas sem autorização específica.
+- Não executar provisionamento de administrador sem autorização.
+
+### Documentos obrigatórios para nova sessão
+Ler nesta ordem:
+1. docs/AI-OPERATING-DIRECTIVES.md
+2. docs/PROJECT-CONTEXT.md
+3. docs/PROJECT-STATUS.md
+4. docs/DEVELOPMENT-LOG.md
+5. docs/NEXT-STEPS.md
+6. docs/TEST-STRATEGY.md
+7. docs/ENVIRONMENT.md
+8. docs/ROADMAP.md
+
+Consultar também docs/architecture, docs/security e docs/operations quando a tarefa exigir.
+
+### Procedimento inicial em outra conta ou máquina
+1. Clonar o repositório ou abrir a cópia existente.
+2. Executar git fetch origin.
+3. Conferir branch, HEAD, git status e divergência com origin/develop.
+4. Não sobrescrever alterações locais.
+5. Ler os documentos obrigatórios acima.
+6. Verificar ferramentas instaladas e versões reais do ambiente.
+7. Configurar segredos localmente, sem enviá-los ao chat ou Git.
+8. Antes de testes PostgreSQL, confirmar que a conexão aponta exclusivamente para netoinfo_test.
+9. Executar somente a validação pertinente à próxima tarefa.
+10. Atualizar documentação após o marco concluído.
+
+### Próxima tarefa recomendada
+Auditar a cobertura funcional de WorkOrders e Equipment em API, Web e Mobile. Identificar o que já existe, listar lacunas reais e propor uma entrega vertical antes de alterar código.
+
+### Regras Git
+- Não executar reset, clean, checkout ou stash sem autorização.
+- Não executar add, commit ou push sem autorização explícita na conversa atual.
+- Fazer backup antes de modificar documentos existentes.
+- Não afirmar testes ou publicação sem evidências da execução.
+
+### Instrução para iniciar uma nova conversa
+"Retome o projeto NetoInfo usando o repositório oficial e o checkpoint vigente de docs/CONTINUITY-HANDOFF.md. Leia as diretrizes operacionais e os documentos de estado. Valide branch, HEAD, sincronização e alterações locais antes de agir. Continue pela próxima tarefa recomendada, sem repetir auditorias concluídas, sem tocar no banco netoinfo e sem expor segredos. Execute uma etapa por vez e forneça comandos PowerShell completos."
+
+### Evidência e limitações
+Este checkpoint foi preparado com base no estado Git, histórico e resultados apresentados em 06/12/2026. Deve ser revalidado ao iniciar outra sessão. A aprovação global de CI não significa que todos os logs individuais foram inspecionados.
+<!-- END NETOINFO-HANDOFF-20261206 -->

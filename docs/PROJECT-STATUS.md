@@ -134,3 +134,53 @@ Atualizado em: 01/12/2026
 2. Revisar os backups antigos em docs\ (*.backup-*) para decidir se devem permanecer na arvore ou ser organizados/limpos em commit proprio.
 3. Manter este checkpoint atualizado apos cada marco tecnico relevante.
 <!-- END NETOINFO-UPDATE-20261205 -->
+
+
+<!-- BEGIN NETOINFO-STATUS-20261206 -->
+## Estado consolidado - 06/12/2026
+
+### API
+- ASP.NET Core .NET 10, EF Core 10 e PostgreSQL.
+- Identity, autenticação por cookie, CSRF e policy AdminOnly implementados na fundação.
+- Endpoints de inventário de hardware e consulta por equipamento/ordem de serviço implementados.
+- Testes de integração HTTP sem banco isolados por factory própria.
+- Testes E2E utilizam factory com validação explícita de netoinfo_test.
+- Suíte NetoInfo.Api.UnitTests: 49/49 aprovados localmente após correção da fixture compartilhada.
+- Build Release aprovado na execução local registrada.
+
+### Banco
+- netoinfo: banco de desenvolvimento que deve permanecer preservado.
+- netoinfo_test: banco exclusivo para testes PostgreSQL.
+- Role de teste: netoinfo_test_app.
+- Migration AddHardwareInventory já consta no histórico técnico anterior.
+- Não há autorização permanente para operações futuras de escrita ou migrations.
+
+### Web
+- React, TypeScript e Vite.
+- Histórico de inventário de hardware integrado à interface de equipamentos.
+- Build de produção anteriormente aprovado.
+- A cobertura funcional integral de WorkOrders e Equipment ainda deve ser auditada.
+
+### Mobile
+- React Native e Expo.
+- Autenticação, renovação de CSRF e consulta de inventários implementadas.
+- TypeScript anteriormente validado.
+- Cobertura funcional integral de WorkOrders e Equipment ainda deve ser auditada.
+
+### Agent Windows
+- C#/.NET 10.
+- Build Release anteriormente aprovado.
+- Diagnósticos avançados, testes dedicados e homologação em máquinas reais permanecem como evolução do produto.
+
+### CI e Git
+- Branch: develop.
+- Commit confirmado: 8d398bf93327ba165b954df55a92b3c105d65b09.
+- GitHub Actions: status global Sucesso.
+- Logs individuais dos jobs não foram examinados neste checkpoint.
+- Árvore local estava limpa e sincronizada com origin/develop na última verificação.
+
+### Limites das evidências
+- Build aprovado não significa homologação funcional completa.
+- Status global verde não substitui inspeção individual dos jobs.
+- Não declarar produção, deploy ou homologação em dispositivos sem evidência.
+<!-- END NETOINFO-STATUS-20261206 -->

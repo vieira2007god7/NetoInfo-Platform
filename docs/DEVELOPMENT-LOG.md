@@ -162,3 +162,41 @@
 - Alteracoes permanecem locais e ainda nao commitadas.
 
 <!-- END NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->
+
+<!-- BEGIN NETOINFO-UPDATE-20261206-XUNIT-CI -->
+## Correção de concorrência e publicação CI - 06/12/2026
+
+### Problema identificado
+- O GitHub Actions apresentou falha PostgreSQL 42P07: relation "HardwareInventories" already exists.
+- Duas classes de testes utilizavam fixtures independentes da mesma factory.
+- As inicializações podiam executar migrations simultaneamente no mesmo banco de testes.
+- A factory também manipulava configuração global de ambiente, tornando importante serializar seu uso.
+
+### Correção
+- SecurityIntegrationTests e BusinessEndpointsIntegrationTests passaram a compartilhar a collection xUnit NetoInfoRealAuth.
+- A collection utiliza uma única instância de NetoInfoRealAuthTestFactory.
+- Removidas as fixtures independentes IClassFixture dessas duas classes.
+- Arquivos alterados:
+  - tests/NetoInfo.Api.UnitTests/SecurityIntegrationTests.cs
+  - tests/NetoInfo.Api.UnitTests/BusinessEndpointsIntegrationTests.cs
+
+### Validação
+- dotnet test tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj --configuration Release
+- Resultado local confirmado: 49 aprovados, 0 falhas, 0 ignorados.
+- Build Release aprovado.
+- git diff --check aprovado antes da publicação.
+- GitHub Actions: status global Sucesso após publicação.
+- Os logs individuais dos jobs não foram inspecionados nesta etapa.
+
+### Publicação
+- Branch: develop.
+- Commit: 8d398bf93327ba165b954df55a92b3c105d65b09.
+- Mensagem: fix(tests): serialize shared PostgreSQL integration fixture
+- Execução CI: https://github.com/vieira2007god7/NetoInfo-Platform/actions/runs/47672300471
+
+### Preservação
+- Testes PostgreSQL permanecem restritos a netoinfo_test.
+- Banco de desenvolvimento netoinfo não foi utilizado nesta correção.
+- Nenhuma credencial foi registrada.
+- Nenhuma migration foi criada nesta etapa.
+<!-- END NETOINFO-UPDATE-20261206-XUNIT-CI -->

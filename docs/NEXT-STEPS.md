@@ -212,3 +212,66 @@ etoinfo) e rodar dotnet test em Release.
 - Nunca publicar credenciais, tokens, connection strings ou arquivos DPAPI.
 - Nao executar git add, commit ou push sem autorizacao especifica.
 <!-- END NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->
+
+<!-- BEGIN NETOINFO-CURRENT-PLAN-20261206 -->
+## Plano vigente de desenvolvimento - 06/12/2026
+
+Este checkpoint prevalece sobre prioridades antigas deste documento que já tenham sido concluídas.
+
+### Estado atual comprovado
+- API ASP.NET Core .NET 10.
+- PostgreSQL e Entity Framework Core 10.
+- Web React/TypeScript/Vite.
+- Mobile React Native/Expo.
+- Agente Windows C#/.NET 10.
+- Inventário de hardware e endpoints relacionados implementados.
+- Fluxo E2E autenticado de inventário anteriormente validado em netoinfo_test.
+- Testes da suíte NetoInfo.Api.UnitTests: 49/49 aprovados localmente após correção de concorrência.
+- GitHub Actions global: Sucesso no commit 8d398bf.
+- Branch develop sincronizada com origin/develop na última verificação.
+
+### Prioridade 1 - Auditoria funcional de WorkOrders e Equipment
+1. Inspecionar endpoints, contratos, regras de domínio e testes existentes.
+2. Mapear o que já está implementado em Web e Mobile.
+3. Identificar operações ausentes e divergências entre interfaces e API.
+4. Definir uma entrega vertical pequena, com critérios de aceite.
+5. Implementar sem duplicar recursos já existentes.
+6. Executar testes e builds pertinentes.
+
+### Prioridade 2 - Qualidade e segurança
+1. Preservar a separação entre testes sem banco e testes PostgreSQL.
+2. Confirmar que toda execução de testes com banco aponta exclusivamente para netoinfo_test.
+3. Expandir testes de autorização, concorrência, validação e persistência conforme lacunas identificadas.
+4. Examinar logs individuais de CI quando houver necessidade de diagnóstico.
+5. Manter verificação de segredos antes de qualquer publicação.
+
+### Prioridade 3 - Produto
+1. Evoluir a experiência Web de clientes, equipamentos e ordens de serviço.
+2. Evoluir os fluxos equivalentes no Mobile.
+3. Desenvolver diagnósticos Windows no Agent, inicialmente em modo somente leitura.
+4. Planejar operação offline e sincronização segura.
+5. Validar em Windows 10/11 e dispositivos reais antes de declarar homologação.
+
+### Pendência documental antiga
+- Existe referência a migration-source-audit-20261202-184228.txt.
+- Sua análise integral e reconciliação com o modelo físico não estão comprovadas neste checkpoint.
+- Verificar a existência e relevância do relatório antes de retomar essa auditoria.
+- Não executar migrations por causa dessa pendência sem autorização específica.
+
+### Portões de aceite
+- Testes pertinentes aprovados.
+- Builds pertinentes aprovados.
+- git diff --check aprovado.
+- Ausência de credenciais nos arquivos e logs versionados.
+- Revisão de efeitos colaterais.
+- Documentação atualizada.
+- Publicação somente mediante autorização explícita.
+
+### Restrições
+- Nunca executar testes PostgreSQL contra netoinfo.
+- Não executar migrations, operações destrutivas ou provisionamento de administrador sem autorização específica.
+- Não descartar alterações locais nem backups.
+- Não executar git add, commit ou push sem autorização atual.
+- Usar npm.cmd, nunca npm.
+- Executar uma etapa por vez e aguardar evidências.
+<!-- END NETOINFO-CURRENT-PLAN-20261206 -->
