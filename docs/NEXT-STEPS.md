@@ -1,4 +1,4 @@
-﻿# PROXIMAS ETAPAS - NETOINFO
+# PROXIMAS ETAPAS - NETOINFO
 
 Atualizado em: 01/12/2026
 
@@ -168,4 +168,7 @@ etoinfo intocado (PROD_DB_TOUCHED=False).
 etoinfo_test (nunca para 
 etoinfo) e rodar dotnet test em Release.
   3. Avançar na expansão funcional de ordens de serviço (WorkOrders) e equipamentos em pps\web e pps\mobile.
-
+##### Sincronizacao de Handoff (NETOINFO-HANDOFF-8405b65)
+* Data/Hora: 2026-12-06 11:00:29 -03:00
+* Branch / HEAD: develop @ 8405b65 (8405b65b8ec40b36d3b64fa560f2938d706e8f30)
+* Status: Endpoint de inventarios por ordem de servico validado com InventoryEndpointsTests (4/4) e banco netoinfo preservado.
