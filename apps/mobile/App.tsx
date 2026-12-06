@@ -20,6 +20,42 @@ interface InventoryEntry {
   inventoryJson: string;
 }
 
+interface EquipmentSummary {
+  id: string;
+  category: string;
+  manufacturer: string | null;
+  model: string | null;
+  serialNumber: string | null;
+  isActive: boolean;
+}
+
+interface WorkOrderItemSummary {
+  id: string;
+  descriptionSnapshot: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+interface WorkOrderStatusEntry {
+  id: string;
+  newStatus: string;
+  changedAtUtc: string;
+  reason: string | null;
+}
+
+interface WorkOrderSummary {
+  id: string;
+  number: string;
+  clientNameSnapshot: string;
+  equipmentDescriptionSnapshot: string | null;
+  status: string;
+  problemDescription: string;
+  openedAtUtc: string;
+  items?: WorkOrderItemSummary[];
+  statusHistory?: WorkOrderStatusEntry[];
+}
+
 const cards = [
   ["01", "Meus atendimentos", "Consulte o andamento de servicos."],
   ["02", "Diagnostico", "Relatorios tecnicos vinculados ao equipamento."],
@@ -35,11 +71,22 @@ export default function App() {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [sessionUser, setSessionUser] = useState<string | null>(null);
   const [inventories, setInventories] = useState<InventoryEntry[]>([]);
+  const [equipmentList, setEquipmentList] = useState<EquipmentSummary[]>([]);
+  const [workOrders, setWorkOrders] = useState<WorkOrderSummary[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<WorkOrderSummary | null>(null);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState("Pronto para conectar na API.");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const normalizedBase = () => apiUrl.trim().replace(/\/+$/, "");
+
+  const buildAuthHeaders = (): Record<string, string> => {
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers["X-CSRF-TOKEN"] = csrfToken;
+    }
+    return headers;
+  };
 
   const fetchCsrf = async (base: string): Promise<string> => {
     const res = await fetch(`${base}/api/v1/security/csrf`, {
@@ -108,15 +155,10 @@ export default function App() {
       if (!base) throw new Error("Informe a URL base da API.");
       if (!eq) throw new Error("Informe o UUID do equipamento.");
 
-      const headers: Record<string, string> = {};
-      if (csrfToken) {
-        headers["X-CSRF-TOKEN"] = csrfToken;
-      }
-
       const res = await fetch(`${base}/api/v1/equipment/${encodeURIComponent(eq)}/inventories?limit=10`, {
         method: "GET",
         credentials: "include",
-        headers
+        headers: buildAuthHeaders()
       });
       if (!res.ok) {
         const txt = await res.text();
@@ -128,6 +170,91 @@ export default function App() {
     } catch (err) {
       setInventories([]);
       setErrorMsg(err instanceof Error ? err.message : "Erro ao consultar inventarios.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadEquipment = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+
+      const res = await fetch(`${base}/api/v1/equipment`, {
+        method: "GET",
+        credentials: "include",
+        headers: buildAuthHeaders()
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao listar equipamentos (${res.status}).`);
+      }
+      const list = (await res.json()) as EquipmentSummary[];
+      const items = Array.isArray(list) ? list : [];
+      setEquipmentList(items);
+      if (!equipmentId.trim() && items.length > 0) {
+        setEquipmentId(items[0].id);
+      }
+      setStatusMsg(`Equipamentos carregados: ${items.length}.`);
+    } catch (err) {
+      setEquipmentList([]);
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao listar equipamentos.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadWorkOrders = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+
+      const res = await fetch(`${base}/api/v1/work-orders`, {
+        method: "GET",
+        credentials: "include",
+        headers: buildAuthHeaders()
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao listar ordens de servico (${res.status}).`);
+      }
+      const list = (await res.json()) as WorkOrderSummary[];
+      const orders = Array.isArray(list) ? list : [];
+      setWorkOrders(orders);
+      setStatusMsg(`Ordens de servico carregadas: ${orders.length}.`);
+    } catch (err) {
+      setWorkOrders([]);
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao listar ordens de servico.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpenWorkOrderDetail = async (orderId: string) => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+
+      const res = await fetch(`${base}/api/v1/work-orders/${encodeURIComponent(orderId)}`, {
+        method: "GET",
+        credentials: "include",
+        headers: buildAuthHeaders()
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao carregar detalhe da OS (${res.status}).`);
+      }
+      const detail = (await res.json()) as WorkOrderSummary;
+      setSelectedOrder(detail);
+      setStatusMsg(`OS ${detail.number} carregada.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao carregar detalhe da OS.");
     } finally {
       setBusy(false);
     }
@@ -159,7 +286,7 @@ export default function App() {
           </View>
         ))}
 
-        <Text style={[s.section, { marginTop: 24 }]}>API & INVENTARIOS</Text>
+        <Text style={[s.section, { marginTop: 24 }]}>API, OS, EQUIPAMENTOS & INVENTARIOS</Text>
         <View style={s.box}>
           <Text style={s.fieldLabel}>URL da API</Text>
           <TextInput
@@ -196,6 +323,15 @@ export default function App() {
             <Text style={s.btnText}>{busy ? "Processando..." : "Entrar & Renovar CSRF"}</Text>
           </Pressable>
 
+          <View style={s.rowBtns}>
+            <Pressable style={[s.btn, s.btnAlt, s.flexBtn]} onPress={() => void handleLoadWorkOrders()} disabled={busy}>
+              <Text style={s.btnTextLight}>Listar OS</Text>
+            </Pressable>
+            <Pressable style={[s.btn, s.btnAlt, s.flexBtn]} onPress={() => void handleLoadEquipment()} disabled={busy}>
+              <Text style={s.btnTextLight}>Listar Equipamentos</Text>
+            </Pressable>
+          </View>
+
           <Text style={s.fieldLabel}>Equipment ID (UUID)</Text>
           <TextInput
             style={s.input}
@@ -207,7 +343,7 @@ export default function App() {
           />
 
           <Pressable style={[s.btn, s.btnAlt]} onPress={() => void handleLoadInventories()} disabled={busy}>
-            <Text style={s.btnText}>Buscar Inventarios</Text>
+            <Text style={s.btnTextLight}>Buscar Inventarios</Text>
           </Pressable>
 
           {busy && <ActivityIndicator color="#4cc4cb" style={{ marginTop: 10 }} />}
@@ -216,6 +352,49 @@ export default function App() {
           </Text>
           <Text style={s.status}>{statusMsg}</Text>
           {errorMsg && <Text style={s.error}>{errorMsg}</Text>}
+
+          {equipmentList.map((eq) => (
+            <Pressable
+              key={eq.id}
+              style={s.invItem}
+              onPress={() => setEquipmentId(eq.id)}
+            >
+              <Text style={s.invTitle}>
+                {eq.category} · {[eq.manufacturer, eq.model].filter(Boolean).join(" ") || "Sem modelo"}
+              </Text>
+              <Text style={s.invJson}>
+                ID: {eq.id} {eq.serialNumber ? `· S/N: ${eq.serialNumber}` : ""}
+              </Text>
+            </Pressable>
+          ))}
+
+          {workOrders.map((wo) => (
+            <Pressable
+              key={wo.id}
+              style={s.invItem}
+              onPress={() => void handleOpenWorkOrderDetail(wo.id)}
+            >
+              <Text style={s.invTitle}>
+                OS {wo.number} · {wo.status} · {wo.clientNameSnapshot}
+              </Text>
+              <Text style={s.invJson} numberOfLines={3}>
+                {wo.problemDescription}
+              </Text>
+            </Pressable>
+          ))}
+
+          {selectedOrder && (
+            <View style={s.detailBox}>
+              <Text style={s.invTitle}>
+                Detalhe OS {selectedOrder.number} ({selectedOrder.status})
+              </Text>
+              <Text style={s.invJson}>Cliente: {selectedOrder.clientNameSnapshot}</Text>
+              <Text style={s.invJson}>Problema: {selectedOrder.problemDescription}</Text>
+              <Text style={s.invJson}>
+                Itens: {selectedOrder.items?.length ?? 0} · Historico: {selectedOrder.statusHistory?.length ?? 0}
+              </Text>
+            </View>
+          )}
 
           {inventories.map((inv) => (
             <View key={inv.id} style={s.invItem}>
@@ -276,6 +455,8 @@ const s = StyleSheet.create({
     paddingVertical: 9,
     fontSize: 13
   },
+  rowBtns: { flexDirection: "row", gap: 8 },
+  flexBtn: { flex: 1 },
   btn: {
     backgroundColor: "#4cc4cb",
     paddingVertical: 11,
@@ -288,6 +469,7 @@ const s = StyleSheet.create({
     borderColor: "#4cc4cb"
   },
   btnText: { color: "#0b1220", fontWeight: "700", fontSize: 13 },
+  btnTextLight: { color: "#eef3f8", fontWeight: "700", fontSize: 13 },
   meta: { color: "#a9b9ca", fontSize: 11, marginTop: 8 },
   status: { color: "#4cc4cb", fontSize: 12 },
   error: { color: "#ff7b7b", fontSize: 12 },
@@ -297,6 +479,14 @@ const s = StyleSheet.create({
     backgroundColor: "#0b1220",
     padding: 10,
     marginTop: 8
+  },
+  detailBox: {
+    borderWidth: 1,
+    borderColor: "#4cc4cb",
+    backgroundColor: "#0b1220",
+    padding: 12,
+    marginTop: 8,
+    gap: 4
   },
   invTitle: { color: "#eef3f8", fontSize: 12, fontWeight: "700" },
   invJson: { color: "#9eafc2", fontSize: 11, marginTop: 4 },
