@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using NetoInfo.Api.Data;
 using NetoInfo.Api.Domain;
 using Xunit;
@@ -24,47 +25,88 @@ public sealed class NetoInfoTestDbFactory : WebApplicationFactory<Program>
     public const string TestAdminEmail = "e2e-admin@netoinfo.local";
     public const string TestAdminPassword = "E2eAdmin#2026!Secure";
 
+    private string _testConnectionString = string.Empty;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
-        if (!string.IsNullOrWhiteSpace(testConn))
-        {
-            if (!testConn.Contains("netoinfo_test", StringComparison.OrdinalIgnoreCase) ||
-                testConn.Contains("Database=netoinfo;", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException("Seguranca: NetoInfoTestDbFactory so pode usar o banco netoinfo_test.");
-            }
 
-            builder.UseSetting("ConnectionStrings:NetoInfo", testConn);
-            builder.ConfigureAppConfiguration((_, config) =>
+        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
+
+        if (string.IsNullOrWhiteSpace(testConn))
+        {
+            throw new InvalidOperationException(
+                "NETOINFO_TEST_CONNECTION obrigatoria para executar testes E2E.");
+        }
+
+        var parsed = new NpgsqlConnectionStringBuilder(testConn);
+
+        var validHost =
+            string.Equals(parsed.Host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(parsed.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(parsed.Host, "::1", StringComparison.OrdinalIgnoreCase);
+
+        if (!string.Equals(parsed.Database, "netoinfo_test", StringComparison.Ordinal) ||
+            !string.Equals(parsed.Username, "netoinfo_test_app", StringComparison.Ordinal) ||
+            !validHost ||
+            parsed.Port != 5432)
+        {
+            throw new InvalidOperationException(
+                "Seguranca: E2E exige localhost:5432, banco netoinfo_test e role netoinfo_test_app.");
+        }
+
+        _testConnectionString = testConn;
+
+        builder.UseSetting("ConnectionStrings:NetoInfo", testConn);
+        builder.ConfigureAppConfiguration((_, config) =>
+        {
+            config.Sources.Clear();
+            config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                config.Sources.Clear();
-                config.AddEnvironmentVariables();
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:NetoInfo"] = testConn
-                });
+                ["ConnectionStrings:NetoInfo"] = testConn
             });
+        });
+    }
+
+    private async Task ValidateDatabaseIdentityAsync()
+    {
+        await using var connection = new NpgsqlConnection(_testConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand(
+            "SELECT current_database(), current_user",
+            connection);
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+        {
+            throw new InvalidOperationException(
+                "Nao foi possivel confirmar a identidade do banco E2E.");
+        }
+
+        var database = reader.GetString(0);
+        var user = reader.GetString(1);
+
+        if (!string.Equals(database, "netoinfo_test", StringComparison.Ordinal) ||
+            !string.Equals(user, "netoinfo_test_app", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Conexao recusada: identidade real do banco ou role nao corresponde ao ambiente E2E.");
         }
     }
 
     public async Task<Guid> EnsureSeededAdminAndEquipmentAsync()
     {
-        using var scope = Services.CreateScope();
+        var services = Services;
+        await ValidateDatabaseIdentityAsync();
+
+        using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        var pending = await db.Database.GetPendingMigrationsAsync();
-        if (pending.Any())
-        {
-            await db.Database.MigrateAsync();
-        }
-        else
-        {
-            await db.Database.EnsureCreatedAsync();
-        }
+        await db.Database.MigrateAsync();
 
         const string adminRole = "Admin";
         if (!await roleManager.RoleExistsAsync(adminRole))
@@ -129,12 +171,12 @@ public sealed class NetoInfoTestDbFactory : WebApplicationFactory<Program>
     }
 }
 
-public class InventoryEndpointsTests : IClassFixture<WebApplicationFactory<Program>>, IClassFixture<NetoInfoTestDbFactory>
+public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>, IClassFixture<NetoInfoTestDbFactory>
 {
-    private readonly WebApplicationFactory<Program> _defaultFactory;
+    private readonly NetoInfoNoDatabaseFactory _defaultFactory;
     private readonly NetoInfoTestDbFactory _testDbFactory;
 
-    public InventoryEndpointsTests(WebApplicationFactory<Program> defaultFactory, NetoInfoTestDbFactory testDbFactory)
+    public InventoryEndpointsTests(NetoInfoNoDatabaseFactory defaultFactory, NetoInfoTestDbFactory testDbFactory)
     {
         _defaultFactory = defaultFactory;
         _testDbFactory = testDbFactory;
@@ -186,11 +228,10 @@ public class InventoryEndpointsTests : IClassFixture<WebApplicationFactory<Progr
     [Fact]
     public async Task PostAndGetInventory_WithAuthAndRefreshedCsrf_ShouldPersistAndReturnHistory()
     {
-        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
-        if (string.IsNullOrWhiteSpace(testConn))
-        {
-            return;
-        }
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION")),
+            "NETOINFO_TEST_CONNECTION deve estar configurada; o teste E2E nao pode ser ignorado.");
 
         var equipmentId = await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
 

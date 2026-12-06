@@ -1,29 +1,28 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace NetoInfo.Api.Tests;
 
-public class ApiHttpIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
+public class ApiHttpIntegrationTests : IClassFixture<NetoInfoNoDatabaseFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly NetoInfoNoDatabaseFactory _factory;
 
-    public ApiHttpIntegrationTests(WebApplicationFactory<Program> factory)
+    public ApiHttpIntegrationTests(NetoInfoNoDatabaseFactory factory)
     {
         _factory = factory;
     }
 
     [Fact]
-    public async Task RootOrHealthEndpoint_ShouldReturnHttpResponse()
+    public async Task HealthEndpoint_ShouldReturnOk()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false
         });
 
-        var resp = await client.GetAsync("/");
-        Assert.NotNull(resp);
-        Assert.True((int)resp.StatusCode >= 100 && (int)resp.StatusCode <= 599);
+        var resp = await client.GetAsync("/health");
+        Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
     }
 }

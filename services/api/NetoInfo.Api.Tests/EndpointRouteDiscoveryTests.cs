@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
@@ -7,11 +7,11 @@ using Xunit;
 
 namespace NetoInfo.Api.Tests;
 
-public class EndpointRouteDiscoveryTests : IClassFixture<WebApplicationFactory<Program>>
+public class EndpointRouteDiscoveryTests : IClassFixture<NetoInfoNoDatabaseFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly NetoInfoNoDatabaseFactory _factory;
 
-    public EndpointRouteDiscoveryTests(WebApplicationFactory<Program> factory)
+    public EndpointRouteDiscoveryTests(NetoInfoNoDatabaseFactory factory)
     {
         _factory = factory;
     }
@@ -42,6 +42,6 @@ public class EndpointRouteDiscoveryTests : IClassFixture<WebApplicationFactory<P
         });
 
         var resp = await client.GetAsync("/health");
-        Assert.True((int)resp.StatusCode >= 200 && (int)resp.StatusCode < 500);
+        Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
     }
 }

@@ -121,3 +121,44 @@
 2. Revisar os backups antigos em docs\ (*.backup-*) para decidir se devem permanecer na arvore ou ser organizados/limpos em commit proprio.
 3. Manter este checkpoint atualizado apos cada marco tecnico relevante.
 <!-- END NETOINFO-UPDATE-20261205 -->
+
+
+<!-- BEGIN NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->
+## Isolamento de testes da API e validacao E2E - 06/12/2026
+
+### Arquivos alterados
+- services/api/NetoInfo.Api.Tests/ApiEndpointContractsTests.cs
+- services/api/NetoInfo.Api.Tests/ApiHttpIntegrationTests.cs
+- services/api/NetoInfo.Api.Tests/EndpointRouteDiscoveryTests.cs
+- services/api/NetoInfo.Api.Tests/InventoryEndpointsTests.cs
+- services/api/NetoInfo.Api.Tests/SecurityEndpointsTests.cs
+- services/api/NetoInfo.Api.Tests/NetoInfoNoDatabaseFactory.cs (novo)
+
+### Implementacao
+- Criada factory HTTP sem acesso ao banco real, com connection string isolada e configuracao independente de User Secrets e variaveis de ambiente.
+- Testes de contratos, rotas e seguranca migrados para a factory sem banco.
+- Factory E2E passou a exigir NETOINFO_TEST_CONNECTION.
+- Validacao restrita a localhost, porta 5432, banco netoinfo_test e role netoinfo_test_app.
+- Identidade efetiva confirmada pela consulta current_database() e current_user antes de migrations e seed.
+- Substituido EnsureCreatedAsync por Database.MigrateAsync na preparacao E2E.
+- Removida a possibilidade de ignorar silenciosamente o teste E2E por ausencia de configuracao.
+- Testes HTTP permissivos substituidos por verificacoes explicitas de HTTP 200 nos endpoints de health.
+
+### Validacao executada
+- Build Release da API e API.Tests: PASS.
+- Testes sem PostgreSQL: 17 aprovados, 0 falhas.
+- InventoryEndpointsTests com PostgreSQL: 4 aprovados, 0 falhas.
+- Total desta validacao: 21 aprovados, 0 falhas, 0 ignorados.
+- Execucao E2E restrita a netoinfo_test e netoinfo_test_app.
+- netoinfo permaneceu fora do escopo.
+- Nenhum commit ou push realizado.
+
+### Resultado
+- Isolamento das factories implementado e validado.
+- Testes HTTP independentes do PostgreSQL aprovados.
+- Fluxo E2E autenticado e persistencia de inventario aprovados.
+- Nenhuma alteracao em Program.cs, migrations ou arquivos de projeto foi necessaria nesta etapa.
+- Revisao final dos seis arquivos realizada.
+- Alteracoes permanecem locais e ainda nao commitadas.
+
+<!-- END NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->

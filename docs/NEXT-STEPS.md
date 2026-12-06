@@ -172,3 +172,43 @@ etoinfo) e rodar dotnet test em Release.
 * Data/Hora: 2026-12-06 11:00:29 -03:00
 * Branch / HEAD: develop @ 8405b65 (8405b65b8ec40b36d3b64fa560f2938d706e8f30)
 * Status: Endpoint de inventarios por ordem de servico validado com InventoryEndpointsTests (4/4) e banco netoinfo preservado.
+
+<!-- BEGIN NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->
+## Checkpoint de continuidade - 06/12/2026
+
+### Estado da API
+- Isolamento de testes HTTP e E2E implementado.
+- Build Release: API e API.Tests aprovados.
+- Testes sem banco: 17/17 aprovados.
+- Testes E2E PostgreSQL: 4/4 aprovados.
+- Total: 21/21 testes aprovados.
+- Factory sem banco utiliza connection string sentinela e configuracao isolada.
+- Factory E2E valida banco, role, host e porta antes de migrations e seed.
+
+### Banco de dados
+- Banco de desenvolvimento netoinfo: preservado e fora do escopo desta validacao.
+- Banco de testes netoinfo_test: utilizado exclusivamente pelos testes E2E.
+- Role de testes: netoinfo_test_app.
+- Credencial recuperada localmente por DPAPI, sem exposicao no repositorio.
+- Nenhuma migration foi executada no banco netoinfo.
+- Nenhum dado ou credencial foi registrado nesta documentacao.
+
+### Git
+- Seis arquivos de testes modificados ou adicionados.
+- Documentacao atualizada neste checkpoint.
+- Alteracoes ainda nao commitadas.
+- Nenhum push realizado.
+- Revisar o diff completo antes de qualquer publicacao.
+
+### Proximas prioridades
+1. Analisar o relatorio migration-source-audit-20261202-184228.txt e reconciliar Migration, Designer, ModelSnapshot e esquema fisico de netoinfo_test.
+2. Expandir a cobertura funcional de ordens de servico (WorkOrders) e equipamentos nas interfaces Web e Mobile.
+3. Manter a separacao entre testes sem banco e testes E2E com banco isolado.
+4. Executar a validacao integral de qualidade antes de uma futura publicacao.
+5. Atualizar PROJECT-CONTEXT.md e CONTINUITY-HANDOFF.md quando o proximo marco tecnico estiver concluido.
+
+### Restricoes permanentes
+- Nunca apontar testes para o banco netoinfo.
+- Nunca publicar credenciais, tokens, connection strings ou arquivos DPAPI.
+- Nao executar git add, commit ou push sem autorizacao especifica.
+<!-- END NETOINFO-UPDATE-20261206-API-TEST-ISOLATION -->

@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -6,11 +6,11 @@ using Xunit;
 
 namespace NetoInfo.Api.Tests;
 
-public class ApiEndpointContractsTests : IClassFixture<WebApplicationFactory<Program>>
+public class ApiEndpointContractsTests : IClassFixture<NetoInfoNoDatabaseFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly NetoInfoNoDatabaseFactory _factory;
 
-    public ApiEndpointContractsTests(WebApplicationFactory<Program> factory)
+    public ApiEndpointContractsTests(NetoInfoNoDatabaseFactory factory)
     {
         _factory = factory;
     }
