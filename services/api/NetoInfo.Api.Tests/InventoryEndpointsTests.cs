@@ -670,5 +670,67 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             Assert.Equal(HttpStatusCode.OK, invResp.StatusCode);
         }
     }
+
+    [Fact]
+    public async Task GetInventoryById_ExistingInventory_ShouldReturnOk()
+    {
+        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
+        if (string.IsNullOrWhiteSpace(testConn))
+        {
+            return;
+        }
+
+        var equipmentId = await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
+
+        using var client = _testDbFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var csrfResp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, csrfResp.StatusCode);
+        using var csrfDoc = JsonDocument.Parse(await csrfResp.Content.ReadAsStringAsync());
+        var token = csrfDoc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token));
+
+        using var loginReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/security/login")
+        {
+            Content = JsonContent.Create(new
+            {
+                email = NetoInfoTestDbFactory.TestAdminEmail,
+                password = NetoInfoTestDbFactory.TestAdminPassword
+            })
+        };
+        loginReq.Headers.Add("X-CSRF-TOKEN", token);
+        var loginResp = await client.SendAsync(loginReq);
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+
+        var refreshResp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, refreshResp.StatusCode);
+        using var refreshDoc = JsonDocument.Parse(await refreshResp.Content.ReadAsStringAsync());
+        var refreshedToken = refreshDoc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(refreshedToken));
+
+        using var postReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/inventories")
+        {
+            Content = JsonContent.Create(new
+            {
+                equipmentId,
+                workOrderId = (Guid?)null,
+                hostName = "HOST-BY-ID-E2E",
+                collectedAtUtc = DateTime.UtcNow,
+                inventory = new { os = "Windows 11 Pro", cpu = "Ryzen 7" }
+            })
+        };
+        postReq.Headers.Add("X-CSRF-TOKEN", refreshedToken);
+        var postResp = await client.SendAsync(postReq);
+        Assert.Equal(HttpStatusCode.Created, postResp.StatusCode);
+
+        using var createdDoc = JsonDocument.Parse(await postResp.Content.ReadAsStringAsync());
+        var createdId = createdDoc.RootElement.GetProperty("id").GetGuid();
+
+        var getResp = await client.GetAsync($"/api/v1/inventories/{createdId}");
+        Assert.Equal(HttpStatusCode.OK, getResp.StatusCode);
+    }
 }
 
