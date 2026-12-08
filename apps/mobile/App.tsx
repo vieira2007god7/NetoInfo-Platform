@@ -259,6 +259,37 @@ export default function App() {
     }
   };
 
+  const handleLoadWorkOrderInventories = async (woId: string) => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      const headers: Record<string, string> = {};
+      if (csrfToken) {
+        headers["X-CSRF-TOKEN"] = csrfToken;
+      }
+      const res = await fetch(`${base}/api/v1/work-orders/${encodeURIComponent(woId)}/inventories?limit=10`, {
+        method: "GET",
+        credentials: "include",
+        headers
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao buscar inventarios da OS (${res.status}).`);
+      }
+      const list = (await res.json()) as InventoryEntry[];
+      const items = Array.isArray(list) ? list : [];
+      setOrderInventories(items);
+      setStatusMsg(`Inventarios da OS carregados: ${items.length}.`);
+    } catch (err) {
+      setOrderInventories([]);
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao consultar inventarios da OS.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleLoadInventories = async () => {
     setBusy(true);
     setErrorMsg(null);
@@ -623,7 +654,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -715,7 +746,7 @@ export default function App() {
                 {eq.category} {[eq.manufacturer, eq.model].filter(Boolean).join(" ")}
               </Text>
               <Text style={s.invJson}>
-                ID: {eq.id}{eq.serialNumber ? ` · SN: ${eq.serialNumber}` : ""}
+                ID: {eq.id}{eq.serialNumber ? ` Â· SN: ${eq.serialNumber}` : ""}
               </Text>
             </Pressable>
           ))}
@@ -803,6 +834,14 @@ export default function App() {
               <Text style={[s.fieldLabel, { marginTop: 8 }]}>
                 Inventarios da OS ({orderInventories.length})
               </Text>
+                            <Pressable
+                style={[s.btn, s.btnAlt]}
+                onPress={() => void handleLoadWorkOrderInventories(selectedOrder.id)}
+                disabled={busy}
+              >
+                <Text style={s.btnText}>Carregar Inventarios da OS</Text>
+              </Pressable>
+
               {orderInventories.map((inv) => (
                 <View key={inv.id} style={s.invItem}>
                   <Text style={s.invTitle}>
