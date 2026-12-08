@@ -1,12 +1,12 @@
 ### HANDOFF DE RETOMADA - NETOINFO PLATAFORMA
-* **Atualizado em:** 2026-12-08 10:51:28 -03:00
+* **Atualizado em:** 2026-12-08 10:57:30 -03:00
 * **Repositorio:** C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma
-* **Remoto / Branch / Commit:** origin/develop -> develop @ cbc0a11 (cbc0a113c0e808b7115f187a362a6d29092ec022)
+* **Remoto / Branch / Commit:** origin/develop -> develop @ b264d43 (b264d4315b3a4a5159cd9ab83687382607cd9e7a)
 * **Banco de producao:** netoinfo (PROIBIDO alterar/testar destrutivamente; PROD_DB_TOUCHED=False)
 * **Banco de testes isolado:** netoinfo_test (PostgreSQL 17.12 local; SHA-256 dump validado: D76B66D6E3836306E2F3D05BD4F91D998E1C553B3996693EF8996310F1E3B146)
 * **Ultimos avancos validados:**
-  - Cobertura de 404 para ID inexistente em GET /api/v1/inventories/{id:guid} (86e904e) e em GET /api/v1/work-orders/{id:guid}/inventories (c4b9e98).
-  - Cobertura de acesso sem sessao em GET /api/v1/inventories/{id} (4bce8bd) e cliente ativo nos testes E2E (e2bb64f).
+  - Cobertura de 404 para ID inexistente em GET /api/v1/equipment/{id:guid}/inventories (b264d43), GET /api/v1/inventories/{id:guid} (86e904e) e GET /api/v1/work-orders/{id:guid}/inventories (c4b9e98).
+  - Cobertura de 200 OK em GET /api/v1/work-orders/{id:guid}/inventories para ordem existente (703feb8) e acesso sem sessao em GET /api/v1/inventories/{id} (4bce8bd).
   - Suites verdes em Release: NetoInfo.Api.Tests, NetoInfo.Api.UnitTests (49/49), NetoInfo.Agent (build Release), @netoinfo/web (tsc -b && vite build) e apps\mobile (tsc --noEmit).
 * **Credenciais de teste:** via DPAPI em %LOCALAPPDATA%\NetoInfo (usuario netoinfo_test_app), carregadas apenas em memoria via NETOINFO_TEST_CONNECTION; nunca expor segredos no repositorio.
 * **Escopo estrito:** apenas o monorepo NetoInfo_Plataforma (API .NET 10, Web React/Vite, Mobile Expo, Agent C#/.NET 10, docs e testes). Ignorar scripts/portas legadas fora do monorepo.
