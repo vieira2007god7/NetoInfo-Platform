@@ -11,6 +11,16 @@ import {
   View
 } from "react-native";
 
+interface MobileEquipmentItem {
+  id: string;
+  category: string;
+  manufacturer?: string | null;
+  model?: string | null;
+  serialNumber?: string | null;
+  assetTag?: string | null;
+  isActive?: boolean;
+}
+
 interface InventoryEntry {
   id: string;
   equipmentId: string;
@@ -100,6 +110,7 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [equipmentId, setEquipmentId] = useState("");
+  const [equipmentOptions, setEquipmentOptions] = useState<MobileEquipmentItem[]>([]);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [sessionUser, setSessionUser] = useState<string | null>(null);
   const [inventories, setInventories] = useState<InventoryEntry[]>([]);
@@ -217,6 +228,32 @@ export default function App() {
       setStatusMsg("Sessao autenticada e token CSRF renovado.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Erro ao autenticar.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadEquipmentList = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      const res = await fetch(`${base}/api/v1/equipment`, {
+        method: "GET",
+        credentials: "include"
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao listar equipamentos (${res.status}).`);
+      }
+      const list = (await res.json()) as MobileEquipmentItem[];
+      const items = Array.isArray(list) ? list : [];
+      setEquipmentOptions(items);
+      setStatusMsg(`Equipamentos carregados: ${items.length}.`);
+    } catch (err) {
+      setEquipmentOptions([]);
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao carregar equipamentos.");
     } finally {
       setBusy(false);
     }
@@ -586,7 +623,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -659,6 +696,29 @@ export default function App() {
           <Pressable style={s.btn} onPress={() => void handleSubmitInventory()} disabled={busy}>
             <Text style={s.btnText}>Registrar Inventario de Hardware</Text>
           </Pressable>
+
+                    <Pressable style={[s.btn, s.btnAlt]} onPress={() => void handleLoadEquipmentList()} disabled={busy}>
+            <Text style={s.btnText}>Listar Equipamentos</Text>
+          </Pressable>
+
+          {equipmentOptions.map((eq) => (
+            <Pressable
+              key={eq.id}
+              style={s.invItem}
+              onPress={() => {
+                setEquipmentId(eq.id);
+                setStatusMsg(`Equipamento selecionado: ${eq.category} (${eq.model ?? eq.id}).`);
+              }}
+              disabled={busy}
+            >
+              <Text style={s.invTitle}>
+                {eq.category} {[eq.manufacturer, eq.model].filter(Boolean).join(" ")}
+              </Text>
+              <Text style={s.invJson}>
+                ID: {eq.id}{eq.serialNumber ? ` · SN: ${eq.serialNumber}` : ""}
+              </Text>
+            </Pressable>
+          ))}
 
           <Pressable style={[s.btn, s.btnAlt]} onPress={() => void handleLoadInventories()} disabled={busy}>
             <Text style={s.btnText}>Buscar Inventarios</Text>
@@ -740,21 +800,7 @@ export default function App() {
                 </Text>
               )}
 
-                            {selectedOrder.equipmentId ? (
-                <Pressable
-                  style={[s.btn, s.btnAlt]}
-                  onPress={() => {
-                    if (selectedOrder.equipmentId) {
-                      setEquipmentId(selectedOrder.equipmentId);
-                      setStatusMsg(`Equipamento ${selectedOrder.equipmentId} vinculado para inventario.`);
-                    }
-                  }}
-                  disabled={busy}
-                >
-                  <Text style={s.btnText}>Usar Equipamento da OS</Text>
-                </Pressable>
-              ) : null}
-<Text style={[s.fieldLabel, { marginTop: 8 }]}>
+              <Text style={[s.fieldLabel, { marginTop: 8 }]}>
                 Inventarios da OS ({orderInventories.length})
               </Text>
               {orderInventories.map((inv) => (
