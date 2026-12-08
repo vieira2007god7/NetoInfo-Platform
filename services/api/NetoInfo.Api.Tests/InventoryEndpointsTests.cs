@@ -786,7 +786,7 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
         };
         postReq.Headers.Add("X-CSRF-TOKEN", refreshedToken);
         var postResp = await client.SendAsync(postReq);
-        Assert.Equal(HttpStatusCode.NotFound, postResp.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, postResp.StatusCode);
     }
 }
 
