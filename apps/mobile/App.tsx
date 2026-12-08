@@ -126,6 +126,7 @@ export default function App() {
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>("ALL");
   const [selectedOrder, setSelectedOrder] = useState<WorkOrderSummary | null>(null);
   const [orderInventories, setOrderInventories] = useState<InventoryEntry[]>([]);
+  const [orderInvSearch, setOrderInvSearch] = useState("");
   const [invHostName, setInvHostName] = useState("");
   const [invWorkOrderId, setInvWorkOrderId] = useState("");
   const [invPayloadText, setInvPayloadText] = useState(DEFAULT_INVENTORY_JSON);
@@ -654,7 +655,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -746,7 +747,7 @@ export default function App() {
                 {eq.category} {[eq.manufacturer, eq.model].filter(Boolean).join(" ")}
               </Text>
               <Text style={s.invJson}>
-                ID: {eq.id}{eq.serialNumber ? ` Ã‚Â· SN: ${eq.serialNumber}` : ""}
+                ID: {eq.id}{eq.serialNumber ? ` Ãƒâ€šÃ‚Â· SN: ${eq.serialNumber}` : ""}
               </Text>
             </Pressable>
           ))}
@@ -855,7 +856,23 @@ export default function App() {
                 <Text style={s.btnText}>Carregar Inventarios da OS</Text>
               </Pressable>
 
-              {orderInventories.map((inv) => (
+              {orderInventories.length > 0 && (
+                <TextInput
+                  style={[s.input, { marginTop: 6 }]}
+                  value={orderInvSearch}
+                  onChangeText={setOrderInvSearch}
+                  placeholder="Filtrar inventarios da OS por host ou hardware..."
+                  placeholderTextColor="#71869c"
+                />
+              )}
+
+              {orderInventories
+                .filter((inv) => {
+                  const q = orderInvSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return `${inv.hostName} ${inv.inventoryJson}`.toLowerCase().includes(q);
+                })
+                .map((inv) => (
                 <View key={inv.id} style={s.invItem}>
                   <Text style={s.invTitle}>
                     {inv.hostName}  {inv.collectedAtUtc}
