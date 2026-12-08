@@ -846,7 +846,7 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
     }
 
     [Fact]
-    public async Task PostInventory_MissingHostName_ShouldReturnBadRequest()
+    public async Task PostInventory_EmptyEquipmentId_ShouldReturnBadRequest()
     {
         var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
         if (string.IsNullOrWhiteSpace(testConn))
@@ -854,7 +854,7 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             return;
         }
 
-        var equipmentId = await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
+        await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
 
         using var client = _testDbFactory.CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -889,9 +889,9 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
         {
             Content = JsonContent.Create(new
             {
-                equipmentId,
+                equipmentId = Guid.Empty,
                 workOrderId = (Guid?)null,
-                hostName = "",
+                hostName = "HOST-EMPTY-EQ-E2E",
                 collectedAtUtc = DateTime.UtcNow,
                 inventory = new { os = "Windows 11 Pro" }
             })
