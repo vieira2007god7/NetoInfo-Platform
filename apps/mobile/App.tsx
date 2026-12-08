@@ -586,7 +586,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃƒÂ§ÃƒÂ£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -740,7 +740,21 @@ export default function App() {
                 </Text>
               )}
 
-              <Text style={[s.fieldLabel, { marginTop: 8 }]}>
+                            {selectedOrder.equipmentId ? (
+                <Pressable
+                  style={[s.btn, s.btnAlt]}
+                  onPress={() => {
+                    if (selectedOrder.equipmentId) {
+                      setEquipmentId(selectedOrder.equipmentId);
+                      setStatusMsg(`Equipamento ${selectedOrder.equipmentId} vinculado para inventario.`);
+                    }
+                  }}
+                  disabled={busy}
+                >
+                  <Text style={s.btnText}>Usar Equipamento da OS</Text>
+                </Pressable>
+              ) : null}
+<Text style={[s.fieldLabel, { marginTop: 8 }]}>
                 Inventarios da OS ({orderInventories.length})
               </Text>
               {orderInventories.map((inv) => (
