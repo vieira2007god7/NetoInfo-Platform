@@ -67,7 +67,7 @@ function summarizeInventoryJson(rawJson: string): string {
     if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
     if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
     if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
-    return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
+    return parts.length > 0 ? parts.join(" Â· ") : "Inventario JSON";
   } catch {
     return "JSON bruto";
   }
@@ -128,6 +128,9 @@ export default function App() {
   const [selectedOrderDetail, setSelectedOrderDetail] = useState<WorkOrderDto | null>(null);
   const [selectedOrderInventories, setSelectedOrderInventories] = useState<EquipmentInventoryDto[]>([]);
   const [loadingOrderInventories, setLoadingOrderInventories] = useState(false);
+  const [quickStatusTarget, setQuickStatusTarget] = useState<string>("InProgress");
+  const [quickStatusReason, setQuickStatusReason] = useState<string>("");
+  const [updatingOrderStatus, setUpdatingOrderStatus] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
   const [woClientId, setWoClientId] = useState("");
@@ -494,6 +497,25 @@ export default function App() {
     ? ALLOWED_TRANSITIONS[selectedOrderDetail.status] ?? []
     : [];
 
+  const handleQuickOrderStatusTransition = async () => {
+    if (!selectedOrderDetail) return;
+    setUpdatingOrderStatus(true);
+    setError(null);
+    try {
+      await netoinfoApi.transitionWorkOrderStatus(selectedOrderDetail.id, {
+        newStatus: quickStatusTarget,
+        reason: quickStatusReason.trim() || null,
+        expectedVersion: selectedOrderDetail.version
+      });
+      setQuickStatusReason("");
+      await loadWorkOrders();
+      await loadOrderDetail(selectedOrderDetail.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao alterar status da OS.");
+    } finally {
+      setUpdatingOrderStatus(false);
+    }
+  };
   return (
     <main className="shell">
       <header className="topbar">
@@ -547,7 +569,7 @@ export default function App() {
       </header>
 
       <section className="hero compact-hero">
-        <p className="eyebrow">PAINEL OPERACIONAL ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</p>
+        <p className="eyebrow">PAINEL OPERACIONAL ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</p>
         <h1>
           Controle tecnico.
           <br />
@@ -559,7 +581,7 @@ export default function App() {
         </p>
         <div className="hero-foot">
           <span>01 / FUNDACAO E OPERACAO</span>
-          <span>WINDOWS ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· WEB ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ANDROID ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· iOS</span>
+          <span>WINDOWS ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· WEB ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ANDROID ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· iOS</span>
         </div>
       </section>
 
@@ -927,7 +949,7 @@ export default function App() {
                       {selectedInventoryDetail && (
                         <div className="detail-card top-gap">
                           <div className="panel-head-row">
-                            <strong>Inventario Ã‚Â· {selectedInventoryDetail.hostName}</strong>
+                            <strong>Inventario Ãƒâ€šÃ‚Â· {selectedInventoryDetail.hostName}</strong>
                             <button
                               type="button"
                               className="ghost-btn"
@@ -937,7 +959,7 @@ export default function App() {
                             </button>
                           </div>
                           <p className="muted">
-                            Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} Ã‚Â· ID:{" "}
+                            Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} Ãƒâ€šÃ‚Â· ID:{" "}
                             <span className="mono">{selectedInventoryDetail.id}</span>
                           </p>
                           <pre className="code-block">{selectedInventoryDetail.inventoryJson}</pre>
@@ -1050,7 +1072,36 @@ export default function App() {
                     </article>
 
                     <article className="panel">
-                      <h3>Inventarios Vinculados a OS</h3>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", marginBottom: "0.75rem" }}>
+                  <select
+                    value={quickStatusTarget}
+                    onChange={(e) => setQuickStatusTarget(e.target.value)}
+                    disabled={updatingOrderStatus}
+                  >
+                    <option value="InProgress">InProgress</option>
+                    <option value="AwaitingApproval">AwaitingApproval</option>
+                    <option value="AwaitingParts">AwaitingParts</option>
+                    <option value="AwaitingPickup">AwaitingPickup</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={quickStatusReason}
+                    onChange={(e) => setQuickStatusReason(e.target.value)}
+                    placeholder="Motivo / observacao (opcional)"
+                    disabled={updatingOrderStatus}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickOrderStatusTransition()}
+                    disabled={updatingOrderStatus}
+                  >
+                    {updatingOrderStatus ? "Atualizando..." : "Atualizar Status"}
+                  </button>
+                </div>
+
+                <h3>Inventarios Vinculados a OS</h3>
                 {loadingOrderInventories ? (
                   <p className="muted">Carregando inventarios da OS...</p>
                 ) : selectedOrderInventories.length === 0 ? (
@@ -1092,7 +1143,7 @@ export default function App() {
                                 {h.previousStatus ? `${STATUS_LABELS[h.previousStatus]} -> ` : ""}
                                 {STATUS_LABELS[h.newStatus]}
                               </strong>
-                              {h.reason && <span className="muted"> ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â {h.reason}</span>}
+                              {h.reason && <span className="muted"> ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â {h.reason}</span>}
                             </div>
                             <small className="mono">{formatDate(h.changedAtUtc)}</small>
                           </li>
@@ -1382,8 +1433,8 @@ export default function App() {
       )}
 
       <footer id="status">
-        <span>NETOINFO PLATFORM ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</span>
-        <span>AMBIENTE DE DESENVOLVIMENTO ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· PAINEL ADMINISTRATIVO</span>
+        <span>NETOINFO PLATFORM ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</span>
+        <span>AMBIENTE DE DESENVOLVIMENTO ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· PAINEL ADMINISTRATIVO</span>
       </footer>
     </main>
   );

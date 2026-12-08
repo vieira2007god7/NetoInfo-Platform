@@ -64,6 +64,19 @@ interface WorkOrderSummary {
   statusHistory?: WorkOrderStatusEntry[];
 }
 
+function summarizeMobileInventory(rawJson: string): string {
+  try {
+    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+    const parts: string[] = [];
+    if (typeof parsed.os === "string" && parsed.os.trim()) parts.push(`OS: ${parsed.os.trim()}`);
+    if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
+    if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
+    return parts.length > 0 ? parts.join(" | ") : "Inventario JSON";
+  } catch {
+    return "JSON bruto";
+  }
+}
+
 const cards = [
   ["01", "Meus atendimentos", "Consulte o andamento de servicos."],
   ["02", "Diagnostico", "Relatorios tecnicos vinculados ao equipamento."],
@@ -573,7 +586,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃ§Ã£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÂ§ÃƒÂ£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -734,6 +747,9 @@ export default function App() {
                 <View key={inv.id} style={s.invItem}>
                   <Text style={s.invTitle}>
                     {inv.hostName}  {inv.collectedAtUtc}
+                  </Text>
+                  <Text style={s.status}>
+                    {summarizeMobileInventory(inv.inventoryJson)}
                   </Text>
                   <Text style={s.invJson} numberOfLines={5}>
                     {inv.inventoryJson}
