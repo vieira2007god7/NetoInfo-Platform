@@ -327,7 +327,19 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
         using (var scope = _testDbFactory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            clientId = await db.Clients.Select(c => (Guid?)c.Id).FirstOrDefaultAsync();
+            var activeClient = await db.Clients.FirstOrDefaultAsync(c => c.IsActive);
+            if (activeClient is null)
+            {
+                activeClient = new Client
+                {
+                    Name = "Cliente Ativo E2E Inventario OS",
+                    Notes = "Criado para teste E2E de inventario vinculado a OS",
+                    IsActive = true
+                };
+                db.Clients.Add(activeClient);
+                await db.SaveChangesAsync();
+            }
+            clientId = activeClient.Id;
         }
         Assert.NotNull(clientId);
 
@@ -379,7 +391,11 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             };
             createOrderReq.Headers.Add("X-CSRF-TOKEN", token2);
             var orderResp = await client.SendAsync(createOrderReq);
-            Assert.Equal(HttpStatusCode.Created, orderResp.StatusCode);
+            if (orderResp.StatusCode != HttpStatusCode.Created)
+            {
+                var errBody = await orderResp.Content.ReadAsStringAsync();
+                Assert.Fail($"POST /api/v1/work-orders/ retornou {(int)orderResp.StatusCode} ({orderResp.StatusCode}): {errBody}");
+            }
             using var orderDoc = JsonDocument.Parse(await orderResp.Content.ReadAsStringAsync());
             createdOrderId = orderDoc.RootElement.GetProperty("id").GetGuid();
 
