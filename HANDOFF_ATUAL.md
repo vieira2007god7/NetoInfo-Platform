@@ -1,5 +1,5 @@
 ### HANDOFF DE RETOMADA - NETOINFO PLATAFORMA
-* **Atualizado em:** 2026-12-06 11:00:29 -03:00
+* **Atualizado em:** 2026-12-08 10:40:05 -03:00
 * **Repositorio:** C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma
 * **Remoto / Branch / Commit:** origin/develop -> develop @ 8405b65 (8405b65b8ec40b36d3b64fa560f2938d706e8f30)
 * **Banco de producao:** netoinfo (PROIBIDO alterar/testar destrutivamente; PROD_DB_TOUCHED=False)
