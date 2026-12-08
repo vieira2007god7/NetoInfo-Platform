@@ -312,5 +312,124 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             resp.StatusCode == HttpStatusCode.Redirect,
             $"Esperado bloqueio sem sessao em GET /api/v1/work-orders/{{id}}/inventories, recebido {(int)resp.StatusCode} ({resp.StatusCode}).");
     }
+
+    [Fact]
+    public async Task PostLinkedInventoryAndGetWorkOrderInventories_WithAuthAndRefreshedCsrf_ShouldReturnLinkedInventories()
+    {
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION")),
+            "NETOINFO_TEST_CONNECTION deve estar configurada; o teste E2E nao pode ser ignorado.");
+
+        var equipmentId = await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
+
+        Guid? clientId;
+        using (var scope = _testDbFactory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            clientId = await db.Clients.Select(c => (Guid?)c.Id).FirstOrDefaultAsync();
+        }
+        Assert.NotNull(clientId);
+
+        using var client = _testDbFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var csrf1Resp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, csrf1Resp.StatusCode);
+        using var csrf1Doc = JsonDocument.Parse(await csrf1Resp.Content.ReadAsStringAsync());
+        var token1 = csrf1Doc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token1));
+
+        using var loginReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/security/login")
+        {
+            Content = JsonContent.Create(new
+            {
+                email = NetoInfoTestDbFactory.TestAdminEmail,
+                password = NetoInfoTestDbFactory.TestAdminPassword
+            })
+        };
+        loginReq.Headers.Add("X-CSRF-TOKEN", token1);
+        var loginResp = await client.SendAsync(loginReq);
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+
+        var csrf2Resp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, csrf2Resp.StatusCode);
+        using var csrf2Doc = JsonDocument.Parse(await csrf2Resp.Content.ReadAsStringAsync());
+        var token2 = csrf2Doc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token2));
+
+        Guid? createdOrderId = null;
+        Guid? createdInventoryId = null;
+        var hostName = $"E2E-WO-HOST-{Guid.NewGuid():N}"[..18];
+
+        try
+        {
+            using var createOrderReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/work-orders/")
+            {
+                Content = JsonContent.Create(new
+                {
+                    clientId = clientId.Value,
+                    equipmentId,
+                    intakeContactName = "Contato E2E Inventario OS",
+                    problemDescription = "Diagnostico de hardware vinculado a OS",
+                    initialAssessment = "Coleta de inventario inicial"
+                })
+            };
+            createOrderReq.Headers.Add("X-CSRF-TOKEN", token2);
+            var orderResp = await client.SendAsync(createOrderReq);
+            Assert.Equal(HttpStatusCode.Created, orderResp.StatusCode);
+            using var orderDoc = JsonDocument.Parse(await orderResp.Content.ReadAsStringAsync());
+            createdOrderId = orderDoc.RootElement.GetProperty("id").GetGuid();
+
+            using var postInvReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/inventories")
+            {
+                Content = JsonContent.Create(new
+                {
+                    equipmentId,
+                    workOrderId = createdOrderId,
+                    hostName,
+                    collectedAtUtc = DateTime.UtcNow,
+                    inventory = new
+                    {
+                        os = "Windows 11 Pro",
+                        cpu = "Intel Core i5",
+                        ramGb = 16
+                    }
+                })
+            };
+            postInvReq.Headers.Add("X-CSRF-TOKEN", token2);
+            var postInvResp = await client.SendAsync(postInvReq);
+            Assert.Equal(HttpStatusCode.Created, postInvResp.StatusCode);
+            using var invDoc = JsonDocument.Parse(await postInvResp.Content.ReadAsStringAsync());
+            createdInventoryId = invDoc.RootElement.GetProperty("id").GetGuid();
+
+            var woInvResp = await client.GetAsync($"/api/v1/work-orders/{createdOrderId}/inventories?limit=10");
+            Assert.Equal(HttpStatusCode.OK, woInvResp.StatusCode);
+            var woInvJson = await woInvResp.Content.ReadAsStringAsync();
+            Assert.Contains(hostName, woInvJson);
+        }
+        finally
+        {
+            using var cleanupScope = _testDbFactory.Services.CreateScope();
+            var db = cleanupScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (createdInventoryId is not null)
+            {
+                var invRow = await db.HardwareInventories.FirstOrDefaultAsync(x => x.Id == createdInventoryId.Value);
+                if (invRow is not null) db.HardwareInventories.Remove(invRow);
+            }
+            if (createdOrderId is not null)
+            {
+                var histRows = await db.WorkOrderStatusHistory.Where(x => x.WorkOrderId == createdOrderId.Value).ToListAsync();
+                db.WorkOrderStatusHistory.RemoveRange(histRows);
+                var itemRows = await db.WorkOrderItems.Where(x => x.WorkOrderId == createdOrderId.Value).ToListAsync();
+                db.WorkOrderItems.RemoveRange(itemRows);
+                var orderRow = await db.WorkOrders.FirstOrDefaultAsync(x => x.Id == createdOrderId.Value);
+                if (orderRow is not null) db.WorkOrders.Remove(orderRow);
+            }
+            await db.SaveChangesAsync();
+        }
+    }
 }
 
