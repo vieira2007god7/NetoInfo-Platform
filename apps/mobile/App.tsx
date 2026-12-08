@@ -654,7 +654,7 @@ export default function App() {
             placeholderTextColor="#71869c"
           />
 
-          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o (opcional)</Text>
+          <Text style={s.fieldLabel}>Contato na RecepÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o (opcional)</Text>
           <TextInput
             style={s.input}
             value={intakeContactName}
@@ -746,7 +746,7 @@ export default function App() {
                 {eq.category} {[eq.manufacturer, eq.model].filter(Boolean).join(" ")}
               </Text>
               <Text style={s.invJson}>
-                ID: {eq.id}{eq.serialNumber ? ` Â· SN: ${eq.serialNumber}` : ""}
+                ID: {eq.id}{eq.serialNumber ? ` Ã‚Â· SN: ${eq.serialNumber}` : ""}
               </Text>
             </Pressable>
           ))}
@@ -789,6 +789,19 @@ export default function App() {
                 ))}
               </View>
             </View>
+          )}
+
+          {(orderSearch.trim().length > 0 || orderStatusFilter !== "ALL") && (
+            <Pressable
+              style={[s.btn, s.btnAlt]}
+              onPress={() => {
+                setOrderSearch("");
+                setOrderStatusFilter("ALL");
+              }}
+              disabled={busy}
+            >
+              <Text style={s.btnText}>Limpar Filtros de OS</Text>
+            </Pressable>
           )}
 
           {filteredWorkOrders.map((wo) => (
