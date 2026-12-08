@@ -447,5 +447,22 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             await db.SaveChangesAsync();
         }
     }
+
+    [Fact]
+    public async Task GetInventoryById_WithoutSession_ShouldReject()
+    {
+        using var client = _defaultFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var resp = await client.GetAsync($"/api/v1/inventories/{Guid.NewGuid()}");
+
+        Assert.True(
+            resp.StatusCode == HttpStatusCode.Unauthorized ||
+            resp.StatusCode == HttpStatusCode.Forbidden ||
+            resp.StatusCode == HttpStatusCode.Redirect,
+            $"Esperado bloqueio sem sessao em GET /api/v1/inventories/{{id}}, recebido {(int)resp.StatusCode} ({resp.StatusCode}).");
+    }
 }
 
