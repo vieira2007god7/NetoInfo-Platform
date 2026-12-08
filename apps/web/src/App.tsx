@@ -58,6 +58,21 @@ function formatMoney(value: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 }
 
+function summarizeInventoryJson(rawJson: string): string {
+  try {
+    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+    const parts: string[] = [];
+    if (typeof parsed.os === "string" && parsed.os.trim()) parts.push(`OS: ${parsed.os.trim()}`);
+    if (typeof parsed.operatingSystem === "string" && parsed.operatingSystem.trim()) parts.push(`SO: ${parsed.operatingSystem.trim()}`);
+    if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
+    if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
+    if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
+    return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
+  } catch {
+    return "JSON bruto";
+  }
+}
+
 function formatDate(iso: string | null): string {
   if (!iso) return "-";
   const d = new Date(iso);
@@ -111,6 +126,8 @@ export default function App() {
   const [orders, setOrders] = useState<WorkOrderDto[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [selectedOrderDetail, setSelectedOrderDetail] = useState<WorkOrderDto | null>(null);
+  const [selectedOrderInventories, setSelectedOrderInventories] = useState<EquipmentInventoryDto[]>([]);
+  const [loadingOrderInventories, setLoadingOrderInventories] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
   const [woClientId, setWoClientId] = useState("");
@@ -155,6 +172,15 @@ export default function App() {
   const loadOrderDetail = useCallback(async (orderId: string) => {
     const detail = await netoinfoApi.getWorkOrder(orderId);
     setSelectedOrderDetail(detail);
+    setLoadingOrderInventories(true);
+    try {
+      const invs = await netoinfoApi.listWorkOrderInventories(orderId, 20);
+      setSelectedOrderInventories(invs);
+    } catch {
+      setSelectedOrderInventories([]);
+    } finally {
+      setLoadingOrderInventories(false);
+    }
     setSelectedInventoryDetail(null);
     const allowed = ALLOWED_TRANSITIONS[detail.status] ?? [];
     if (allowed.length > 0) {
@@ -521,7 +547,7 @@ export default function App() {
       </header>
 
       <section className="hero compact-hero">
-        <p className="eyebrow">PAINEL OPERACIONAL Ãƒâ€šÃ‚Â· V0.2.0</p>
+        <p className="eyebrow">PAINEL OPERACIONAL ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</p>
         <h1>
           Controle tecnico.
           <br />
@@ -533,7 +559,7 @@ export default function App() {
         </p>
         <div className="hero-foot">
           <span>01 / FUNDACAO E OPERACAO</span>
-          <span>WINDOWS Ãƒâ€šÃ‚Â· WEB Ãƒâ€šÃ‚Â· ANDROID Ãƒâ€šÃ‚Â· iOS</span>
+          <span>WINDOWS ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· WEB ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ANDROID ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· iOS</span>
         </div>
       </section>
 
@@ -901,7 +927,7 @@ export default function App() {
                       {selectedInventoryDetail && (
                         <div className="detail-card top-gap">
                           <div className="panel-head-row">
-                            <strong>Inventario · {selectedInventoryDetail.hostName}</strong>
+                            <strong>Inventario Ã‚Â· {selectedInventoryDetail.hostName}</strong>
                             <button
                               type="button"
                               className="ghost-btn"
@@ -911,7 +937,7 @@ export default function App() {
                             </button>
                           </div>
                           <p className="muted">
-                            Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} · ID:{" "}
+                            Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} Ã‚Â· ID:{" "}
                             <span className="mono">{selectedInventoryDetail.id}</span>
                           </p>
                           <pre className="code-block">{selectedInventoryDetail.inventoryJson}</pre>
@@ -1024,7 +1050,40 @@ export default function App() {
                     </article>
 
                     <article className="panel">
-                      <h3>Historico de Status</h3>
+                      <h3>Inventarios Vinculados a OS</h3>
+                {loadingOrderInventories ? (
+                  <p className="muted">Carregando inventarios da OS...</p>
+                ) : selectedOrderInventories.length === 0 ? (
+                  <p className="muted">Nenhum inventario vinculado a esta ordem de servico.</p>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Coletado em</th>
+                          <th>Host</th>
+                          <th>Resumo</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedOrderInventories.map((inv) => (
+                          <tr key={inv.id}>
+                            <td>{formatDate(inv.collectedAtUtc)}</td>
+                            <td>{inv.hostName}</td>
+                            <td>
+                              <strong>{summarizeInventoryJson(inv.inventoryJson)}</strong>
+                              <pre style={{ margin: "4px 0 0", maxWidth: "420px", overflowX: "auto", fontSize: "0.78rem" }}>
+                                {inv.inventoryJson}
+                              </pre>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <h3>Historico de Status</h3>
                       <ul className="history-list">
                         {selectedOrderDetail.statusHistory.map((h) => (
                           <li key={h.id}>
@@ -1033,7 +1092,7 @@ export default function App() {
                                 {h.previousStatus ? `${STATUS_LABELS[h.previousStatus]} -> ` : ""}
                                 {STATUS_LABELS[h.newStatus]}
                               </strong>
-                              {h.reason && <span className="muted"> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {h.reason}</span>}
+                              {h.reason && <span className="muted"> ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â {h.reason}</span>}
                             </div>
                             <small className="mono">{formatDate(h.changedAtUtc)}</small>
                           </li>
@@ -1323,8 +1382,8 @@ export default function App() {
       )}
 
       <footer id="status">
-        <span>NETOINFO PLATFORM Ãƒâ€šÃ‚Â· V0.2.0</span>
-        <span>AMBIENTE DE DESENVOLVIMENTO Ãƒâ€šÃ‚Â· PAINEL ADMINISTRATIVO</span>
+        <span>NETOINFO PLATFORM ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· V0.2.0</span>
+        <span>AMBIENTE DE DESENVOLVIMENTO ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· PAINEL ADMINISTRATIVO</span>
       </footer>
     </main>
   );
