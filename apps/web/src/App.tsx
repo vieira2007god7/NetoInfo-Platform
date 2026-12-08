@@ -155,9 +155,16 @@ export default function App() {
   const loadOrderDetail = useCallback(async (orderId: string) => {
     const detail = await netoinfoApi.getWorkOrder(orderId);
     setSelectedOrderDetail(detail);
+    setSelectedInventoryDetail(null);
     const allowed = ALLOWED_TRANSITIONS[detail.status] ?? [];
     if (allowed.length > 0) {
       setNextStatus(allowed[0]);
+    }
+    try {
+      const invList = await netoinfoApi.listWorkOrderInventories(orderId, 20);
+      setWorkOrderInventories(Array.isArray(invList) ? invList : []);
+    } catch {
+      setWorkOrderInventories([]);
     }
   }, []);
 
@@ -514,7 +521,7 @@ export default function App() {
       </header>
 
       <section className="hero compact-hero">
-        <p className="eyebrow">PAINEL OPERACIONAL Ã‚Â· V0.2.0</p>
+        <p className="eyebrow">PAINEL OPERACIONAL Ãƒâ€šÃ‚Â· V0.2.0</p>
         <h1>
           Controle tecnico.
           <br />
@@ -526,7 +533,7 @@ export default function App() {
         </p>
         <div className="hero-foot">
           <span>01 / FUNDACAO E OPERACAO</span>
-          <span>WINDOWS Ã‚Â· WEB Ã‚Â· ANDROID Ã‚Â· iOS</span>
+          <span>WINDOWS Ãƒâ€šÃ‚Â· WEB Ãƒâ€šÃ‚Â· ANDROID Ãƒâ€šÃ‚Â· iOS</span>
         </div>
       </section>
 
@@ -845,6 +852,74 @@ export default function App() {
                     </article>
 
                     <article className="panel">
+                      <h3>Inventarios Vinculados a OS ({workOrderInventories.length})</h3>
+                      {workOrderInventories.length === 0 ? (
+                        <p className="muted">Nenhum inventario de hardware vinculado a esta ordem de servico.</p>
+                      ) : (
+                        <div className="table-wrap">
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>Host</th>
+                                <th>Coletado em</th>
+                                <th>Equipamento</th>
+                                <th>Acao</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {workOrderInventories.map((inv) => (
+                                <tr key={inv.id}>
+                                  <td className="mono">{inv.hostName}</td>
+                                  <td>{formatDate(inv.collectedAtUtc)}</td>
+                                  <td className="mono">{inv.equipmentId.slice(0, 8)}...</td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className="ghost-btn"
+                                      onClick={async () => {
+                                        try {
+                                          const fullInv = await netoinfoApi.getInventory(inv.id);
+                                          setSelectedInventoryDetail(fullInv);
+                                        } catch (err) {
+                                          setErrorMsg(
+                                            err instanceof Error
+                                              ? err.message
+                                              : "Falha ao carregar detalhe do inventario."
+                                          );
+                                        }
+                                      }}
+                                    >
+                                      Inspecionar JSON
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {selectedInventoryDetail && (
+                        <div className="detail-card top-gap">
+                          <div className="panel-head-row">
+                            <strong>Inventario · {selectedInventoryDetail.hostName}</strong>
+                            <button
+                              type="button"
+                              className="ghost-btn"
+                              onClick={() => setSelectedInventoryDetail(null)}
+                            >
+                              Fechar
+                            </button>
+                          </div>
+                          <p className="muted">
+                            Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} · ID:{" "}
+                            <span className="mono">{selectedInventoryDetail.id}</span>
+                          </p>
+                          <pre className="code-block">{selectedInventoryDetail.inventoryJson}</pre>
+                        </div>
+                      )}
+                    </article>
+
+                    <article className="panel">
                       <h3>Itens e Orcamento</h3>
                       <div className="table-wrap">
                         <table>
@@ -958,7 +1033,7 @@ export default function App() {
                                 {h.previousStatus ? `${STATUS_LABELS[h.previousStatus]} -> ` : ""}
                                 {STATUS_LABELS[h.newStatus]}
                               </strong>
-                              {h.reason && <span className="muted"> Ã¢â‚¬â€ {h.reason}</span>}
+                              {h.reason && <span className="muted"> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {h.reason}</span>}
                             </div>
                             <small className="mono">{formatDate(h.changedAtUtc)}</small>
                           </li>
@@ -1248,8 +1323,8 @@ export default function App() {
       )}
 
       <footer id="status">
-        <span>NETOINFO PLATFORM Ã‚Â· V0.2.0</span>
-        <span>AMBIENTE DE DESENVOLVIMENTO Ã‚Â· PAINEL ADMINISTRATIVO</span>
+        <span>NETOINFO PLATFORM Ãƒâ€šÃ‚Â· V0.2.0</span>
+        <span>AMBIENTE DE DESENVOLVIMENTO Ãƒâ€šÃ‚Â· PAINEL ADMINISTRATIVO</span>
       </footer>
     </main>
   );
