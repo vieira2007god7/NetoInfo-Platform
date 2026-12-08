@@ -71,6 +71,7 @@ export default function App() {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [sessionUser, setSessionUser] = useState<string | null>(null);
   const [inventories, setInventories] = useState<InventoryEntry[]>([]);
+  const [orderInventories, setOrderInventories] = useState<InventoryEntry[]>([]);
   const [equipmentList, setEquipmentList] = useState<EquipmentSummary[]>([]);
   const [workOrders, setWorkOrders] = useState<WorkOrderSummary[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<WorkOrderSummary | null>(null);
@@ -237,6 +238,7 @@ export default function App() {
   const handleOpenWorkOrderDetail = async (orderId: string) => {
     setBusy(true);
     setErrorMsg(null);
+    setOrderInventories([]);
     try {
       const base = normalizedBase();
       if (!base) throw new Error("Informe a URL base da API.");
@@ -252,8 +254,26 @@ export default function App() {
       }
       const detail = (await res.json()) as WorkOrderSummary;
       setSelectedOrder(detail);
-      setStatusMsg(`OS ${detail.number} carregada.`);
+
+      let linkedCount = 0;
+      const invRes = await fetch(
+        `${base}/api/v1/work-orders/${encodeURIComponent(orderId)}/inventories?limit=10`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: buildAuthHeaders()
+        }
+      );
+      if (invRes.ok) {
+        const invList = (await invRes.json()) as InventoryEntry[];
+        const items = Array.isArray(invList) ? invList : [];
+        setOrderInventories(items);
+        linkedCount = items.length;
+      }
+
+      setStatusMsg(`OS ${detail.number} carregada (${linkedCount} inventario(s) vinculado(s)).`);
     } catch (err) {
+      setOrderInventories([]);
       setErrorMsg(err instanceof Error ? err.message : "Erro ao carregar detalhe da OS.");
     } finally {
       setBusy(false);
@@ -357,7 +377,10 @@ export default function App() {
             <Pressable
               key={eq.id}
               style={s.invItem}
-              onPress={() => setEquipmentId(eq.id)}
+              onPress={() => {
+                setEquipmentId(eq.id);
+                setStatusMsg(`Equipamento selecionado: ${eq.id}`);
+              }}
             >
               <Text style={s.invTitle}>
                 {eq.category} · {[eq.manufacturer, eq.model].filter(Boolean).join(" ") || "Sem modelo"}
@@ -389,10 +412,23 @@ export default function App() {
                 Detalhe OS {selectedOrder.number} ({selectedOrder.status})
               </Text>
               <Text style={s.invJson}>Cliente: {selectedOrder.clientNameSnapshot}</Text>
+              {selectedOrder.equipmentDescriptionSnapshot && (
+                <Text style={s.invJson}>Equipamento: {selectedOrder.equipmentDescriptionSnapshot}</Text>
+              )}
               <Text style={s.invJson}>Problema: {selectedOrder.problemDescription}</Text>
               <Text style={s.invJson}>
-                Itens: {selectedOrder.items?.length ?? 0} · Historico: {selectedOrder.statusHistory?.length ?? 0}
+                Itens: {selectedOrder.items?.length ?? 0} · Historico: {selectedOrder.statusHistory?.length ?? 0} · Inventarios: {orderInventories.length}
               </Text>
+              {orderInventories.map((inv) => (
+                <View key={inv.id} style={s.invItem}>
+                  <Text style={s.invTitle}>
+                    {inv.hostName} · {inv.collectedAtUtc}
+                  </Text>
+                  <Text style={s.invJson} numberOfLines={5}>
+                    {inv.inventoryJson}
+                  </Text>
+                </View>
+              ))}
             </View>
           )}
 
