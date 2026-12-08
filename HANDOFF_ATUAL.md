@@ -1,7 +1,7 @@
 ### HANDOFF DE RETOMADA - NETOINFO PLATAFORMA
-* **Atualizado em:** 2026-12-08 10:48:54 -03:00
+* **Atualizado em:** 2026-12-08 10:51:28 -03:00
 * **Repositorio:** C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma
-* **Remoto / Branch / Commit:** origin/develop -> develop @ 86e904e (86e904e3c4466a4e18942e657980cbdb2f029188)
+* **Remoto / Branch / Commit:** origin/develop -> develop @ cbc0a11 (cbc0a113c0e808b7115f187a362a6d29092ec022)
 * **Banco de producao:** netoinfo (PROIBIDO alterar/testar destrutivamente; PROD_DB_TOUCHED=False)
 * **Banco de testes isolado:** netoinfo_test (PostgreSQL 17.12 local; SHA-256 dump validado: D76B66D6E3836306E2F3D05BD4F91D998E1C553B3996693EF8996310F1E3B146)
 * **Ultimos avancos validados:**
