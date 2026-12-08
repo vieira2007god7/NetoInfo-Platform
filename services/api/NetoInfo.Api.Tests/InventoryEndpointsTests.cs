@@ -540,5 +540,51 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
         var notFoundResp = await client.GetAsync($"/api/v1/inventories/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, notFoundResp.StatusCode);
     }
+
+    [Fact]
+    public async Task GetWorkOrderInventories_ExistingOrder_ShouldReturnOk()
+    {
+        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
+        if (string.IsNullOrWhiteSpace(testConn))
+        {
+            return;
+        }
+
+        await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
+
+        using var client = _testDbFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var csrfResp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, csrfResp.StatusCode);
+        using var csrfDoc = JsonDocument.Parse(await csrfResp.Content.ReadAsStringAsync());
+        var token = csrfDoc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token));
+
+        using var loginReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/security/login")
+        {
+            Content = JsonContent.Create(new
+            {
+                email = NetoInfoTestDbFactory.TestAdminEmail,
+                password = NetoInfoTestDbFactory.TestAdminPassword
+            })
+        };
+        loginReq.Headers.Add("X-CSRF-TOKEN", token);
+        var loginResp = await client.SendAsync(loginReq);
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+
+        var ordersResp = await client.GetAsync("/api/v1/work-orders");
+        Assert.Equal(HttpStatusCode.OK, ordersResp.StatusCode);
+        using var ordersDoc = JsonDocument.Parse(await ordersResp.Content.ReadAsStringAsync());
+        var orders = ordersDoc.RootElement;
+        if (orders.ValueKind == JsonValueKind.Array && orders.GetArrayLength() > 0)
+        {
+            var firstId = orders[0].GetProperty("id").GetGuid();
+            var invResp = await client.GetAsync($"/api/v1/work-orders/{firstId}/inventories");
+            Assert.Equal(HttpStatusCode.OK, invResp.StatusCode);
+        }
+    }
 }
 
