@@ -464,5 +464,43 @@ public class InventoryEndpointsTests : IClassFixture<NetoInfoNoDatabaseFactory>,
             resp.StatusCode == HttpStatusCode.Redirect,
             $"Esperado bloqueio sem sessao em GET /api/v1/inventories/{{id}}, recebido {(int)resp.StatusCode} ({resp.StatusCode}).");
     }
+
+    [Fact]
+    public async Task GetWorkOrderInventories_UnknownId_ShouldReturnNotFound()
+    {
+        var testConn = Environment.GetEnvironmentVariable("NETOINFO_TEST_CONNECTION");
+        if (string.IsNullOrWhiteSpace(testConn))
+        {
+            return;
+        }
+
+        await _testDbFactory.EnsureSeededAdminAndEquipmentAsync();
+
+        using var client = _testDbFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var csrf1Resp = await client.GetAsync("/api/v1/security/csrf");
+        Assert.Equal(HttpStatusCode.OK, csrf1Resp.StatusCode);
+        using var csrf1Doc = JsonDocument.Parse(await csrf1Resp.Content.ReadAsStringAsync());
+        var token1 = csrf1Doc.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(token1));
+
+        using var loginReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/security/login")
+        {
+            Content = JsonContent.Create(new
+            {
+                email = NetoInfoTestDbFactory.TestAdminEmail,
+                password = NetoInfoTestDbFactory.TestAdminPassword
+            })
+        };
+        loginReq.Headers.Add("X-CSRF-TOKEN", token1);
+        var loginResp = await client.SendAsync(loginReq);
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+
+        var notFoundResp = await client.GetAsync($"/api/v1/work-orders/{Guid.NewGuid()}/inventories");
+        Assert.Equal(HttpStatusCode.NotFound, notFoundResp.StatusCode);
+    }
 }
 
