@@ -146,7 +146,7 @@ O repositorio e a fonte oficial da verdade. Antes de retomar, ler README.md, est
 1. Executar fluxo E2E completo (CSRF -> login -> renovacao CSRF -> POST /api/v1/inventories -> GET /api/v1/equipment/{id:guid}/inventories) contra netoinfo_test sem tocar em netoinfo.
 2. Expandir cobertura funcional de ordens de servico e equipamentos nas interfaces web e mobile.
 <!-- END NETOINFO-UPDATE-20261205-B -->
-##### Validacao E2E de Inventario e SuÃƒÆ’Ã‚Â­tes (NETOINFO-E2E-INVENTORY-20261205)
+##### Validacao E2E de Inventario e SuÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­tes (NETOINFO-E2E-INVENTORY-20261205)
 * InventoryEndpointsTests validado com 3/3 testes aprovados em Release (PROD_DB_TOUCHED=False, banco 
 etoinfo intocado).
 * Testes de API (UnitTests e Integration/Security) e builds de pps\web e pps\mobile verificados.
@@ -159,15 +159,15 @@ etoinfo_test (PROD_DB_TOUCHED=False).
 ### Fechamento de Dia e Retomada Multi-Conta (NETOINFO-EOD-CHECKPOINT-20261205)
 * **Branch & HEAD:** develop @ $headFull ($headShort) sincronizado com origin/develop.
 * **Banco de Dados:** Ambiente isolado 
-etoinfo_test (PostgreSQL 17) validado; telemetria em public."HardwareInventories" (	otal|latest_collected_utc|max_jsonb_bytes): 3|2026-12-05 14:06:36.350709-03|77. Banco de produÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o 
+etoinfo_test (PostgreSQL 17) validado; telemetria em public."HardwareInventories" (	otal|latest_collected_utc|max_jsonb_bytes): 3|2026-12-05 14:06:36.350709-03|77. Banco de produÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o 
 etoinfo intocado (PROD_DB_TOUCHED=False).
-* **Testes e Builds:** 49/49 testes unitÃƒÆ’Ã‚Â¡rios (NetoInfo.Api.UnitTests) e 20/20 testes de integraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o/seguranÃƒÆ’Ã‚Â§a (NetoInfo.Api.Tests, incluindo fluxo E2E autenticado com renovaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de CSRF POST /api/v1/inventories -> GET /api/v1/equipment/{id}/inventories) aprovados em Release; builds/typechecks de pps\web e pps\mobile verdes.
-* **Como retomar em qualquer conta/mÃƒÆ’Ã‚Â¡quina:**
-  1. Clonar/atualizar o repositÃƒÆ’Ã‚Â³rio e fazer git checkout develop && git pull origin develop.
+* **Testes e Builds:** 49/49 testes unitÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡rios (NetoInfo.Api.UnitTests) e 20/20 testes de integraÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o/seguranÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§a (NetoInfo.Api.Tests, incluindo fluxo E2E autenticado com renovaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de CSRF POST /api/v1/inventories -> GET /api/v1/equipment/{id}/inventories) aprovados em Release; builds/typechecks de pps\web e pps\mobile verdes.
+* **Como retomar em qualquer conta/mÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡quina:**
+  1. Clonar/atualizar o repositÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³rio e fazer git checkout develop && git pull origin develop.
   2. Configurar NETOINFO_TEST_CONNECTION apontando exclusivamente para 
 etoinfo_test (nunca para 
 etoinfo) e rodar dotnet test em Release.
-  3. AvanÃƒÆ’Ã‚Â§ar na expansÃƒÆ’Ã‚Â£o funcional de ordens de serviÃƒÆ’Ã‚Â§o (WorkOrders) e equipamentos em pps\web e pps\mobile.
+  3. AvanÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ar na expansÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o funcional de ordens de serviÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§o (WorkOrders) e equipamentos em pps\web e pps\mobile.
 ##### Sincronizacao de Handoff (NETOINFO-HANDOFF-8405b65)
 * Data/Hora: 2026-12-06 11:00:29 -03:00
 * Branch / HEAD: develop @ 8405b65 (8405b65b8ec40b36d3b64fa560f2938d706e8f30)
@@ -216,7 +216,7 @@ etoinfo) e rodar dotnet test em Release.
 <!-- BEGIN NETOINFO-CURRENT-PLAN-20261206 -->
 ## Plano vigente de desenvolvimento - 06/12/2026
 
-Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ’Ã‚Â¡ tenham sido concluÃƒÆ’Ã‚Â­das.
+Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡ tenham sido concluÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­das.
 
 ### Estado atual comprovado
 - API ASP.NET Core .NET 10.
@@ -224,56 +224,56 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - Web React/TypeScript/Vite.
 - Mobile React Native/Expo.
 - Agente Windows C#/.NET 10.
-- InventÃƒÆ’Ã‚Â¡rio de hardware e endpoints relacionados implementados.
-- Fluxo E2E autenticado de inventÃƒÆ’Ã‚Â¡rio anteriormente validado em netoinfo_test.
-- Testes da suÃƒÆ’Ã‚Â­te NetoInfo.Api.UnitTests: 49/49 aprovados localmente apÃƒÆ’Ã‚Â³s correÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de concorrÃƒÆ’Ã‚Âªncia.
+- InventÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡rio de hardware e endpoints relacionados implementados.
+- Fluxo E2E autenticado de inventÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡rio anteriormente validado em netoinfo_test.
+- Testes da suÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­te NetoInfo.Api.UnitTests: 49/49 aprovados localmente apÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³s correÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de concorrÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia.
 - GitHub Actions global: Sucesso no commit 8d398bf.
-- Branch develop sincronizada com origin/develop na ÃƒÆ’Ã‚Âºltima verificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.
+- Branch develop sincronizada com origin/develop na ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âºltima verificaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o.
 
 ### Prioridade 1 - Auditoria funcional de WorkOrders e Equipment
-1. Inspecionar endpoints, contratos, regras de domÃƒÆ’Ã‚Â­nio e testes existentes.
-2. Mapear o que jÃƒÆ’Ã‚Â¡ estÃƒÆ’Ã‚Â¡ implementado em Web e Mobile.
-3. Identificar operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes ausentes e divergÃƒÆ’Ã‚Âªncias entre interfaces e API.
-4. Definir uma entrega vertical pequena, com critÃƒÆ’Ã‚Â©rios de aceite.
-5. Implementar sem duplicar recursos jÃƒÆ’Ã‚Â¡ existentes.
+1. Inspecionar endpoints, contratos, regras de domÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­nio e testes existentes.
+2. Mapear o que jÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡ estÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡ implementado em Web e Mobile.
+3. Identificar operaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes ausentes e divergÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncias entre interfaces e API.
+4. Definir uma entrega vertical pequena, com critÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©rios de aceite.
+5. Implementar sem duplicar recursos jÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡ existentes.
 6. Executar testes e builds pertinentes.
 
-### Prioridade 2 - Qualidade e seguranÃƒÆ’Ã‚Â§a
-1. Preservar a separaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o entre testes sem banco e testes PostgreSQL.
-2. Confirmar que toda execuÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de testes com banco aponta exclusivamente para netoinfo_test.
-3. Expandir testes de autorizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o, concorrÃƒÆ’Ã‚Âªncia, validaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e persistÃƒÆ’Ã‚Âªncia conforme lacunas identificadas.
-4. Examinar logs individuais de CI quando houver necessidade de diagnÃƒÆ’Ã‚Â³stico.
-5. Manter verificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de segredos antes de qualquer publicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.
+### Prioridade 2 - Qualidade e seguranÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§a
+1. Preservar a separaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o entre testes sem banco e testes PostgreSQL.
+2. Confirmar que toda execuÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de testes com banco aponta exclusivamente para netoinfo_test.
+3. Expandir testes de autorizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o, concorrÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia, validaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o e persistÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia conforme lacunas identificadas.
+4. Examinar logs individuais de CI quando houver necessidade de diagnÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³stico.
+5. Manter verificaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de segredos antes de qualquer publicaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o.
 
 ### Prioridade 3 - Produto
-1. Evoluir a experiÃƒÆ’Ã‚Âªncia Web de clientes, equipamentos e ordens de serviÃƒÆ’Ã‚Â§o.
+1. Evoluir a experiÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia Web de clientes, equipamentos e ordens de serviÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§o.
 2. Evoluir os fluxos equivalentes no Mobile.
-3. Desenvolver diagnÃƒÆ’Ã‚Â³sticos Windows no Agent, inicialmente em modo somente leitura.
-4. Planejar operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o offline e sincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o segura.
-5. Validar em Windows 10/11 e dispositivos reais antes de declarar homologaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.
+3. Desenvolver diagnÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³sticos Windows no Agent, inicialmente em modo somente leitura.
+4. Planejar operaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o offline e sincronizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o segura.
+5. Validar em Windows 10/11 e dispositivos reais antes de declarar homologaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o.
 
-### PendÃƒÆ’Ã‚Âªncia documental antiga
-- Existe referÃƒÆ’Ã‚Âªncia a migration-source-audit-20261202-184228.txt.
-- Sua anÃƒÆ’Ã‚Â¡lise integral e reconciliaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o com o modelo fÃƒÆ’Ã‚Â­sico nÃƒÆ’Ã‚Â£o estÃƒÆ’Ã‚Â£o comprovadas neste checkpoint.
-- Verificar a existÃƒÆ’Ã‚Âªncia e relevÃƒÆ’Ã‚Â¢ncia do relatÃƒÆ’Ã‚Â³rio antes de retomar essa auditoria.
-- NÃƒÆ’Ã‚Â£o executar migrations por causa dessa pendÃƒÆ’Ã‚Âªncia sem autorizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o especÃƒÆ’Ã‚Â­fica.
+### PendÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia documental antiga
+- Existe referÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia a migration-source-audit-20261202-184228.txt.
+- Sua anÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡lise integral e reconciliaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o com o modelo fÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­sico nÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o estÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o comprovadas neste checkpoint.
+- Verificar a existÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia e relevÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ncia do relatÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³rio antes de retomar essa auditoria.
+- NÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o executar migrations por causa dessa pendÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia sem autorizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o especÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­fica.
 
-### PortÃƒÆ’Ã‚Âµes de aceite
+### PortÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes de aceite
 - Testes pertinentes aprovados.
 - Builds pertinentes aprovados.
 - git diff --check aprovado.
-- AusÃƒÆ’Ã‚Âªncia de credenciais nos arquivos e logs versionados.
-- RevisÃƒÆ’Ã‚Â£o de efeitos colaterais.
-- DocumentaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o atualizada.
-- PublicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o somente mediante autorizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o explÃƒÆ’Ã‚Â­cita.
+- AusÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncia de credenciais nos arquivos e logs versionados.
+- RevisÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o de efeitos colaterais.
+- DocumentaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o atualizada.
+- PublicaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o somente mediante autorizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o explÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­cita.
 
-### RestriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes
+### RestriÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes
 - Nunca executar testes PostgreSQL contra netoinfo.
-- NÃƒÆ’Ã‚Â£o executar migrations, operaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes destrutivas ou provisionamento de administrador sem autorizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o especÃƒÆ’Ã‚Â­fica.
-- NÃƒÆ’Ã‚Â£o descartar alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes locais nem backups.
-- NÃƒÆ’Ã‚Â£o executar git add, commit ou push sem autorizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o atual.
+- NÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o executar migrations, operaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes destrutivas ou provisionamento de administrador sem autorizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o especÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­fica.
+- NÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o descartar alteraÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes locais nem backups.
+- NÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o executar git add, commit ou push sem autorizaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o atual.
 - Usar npm.cmd, nunca npm.
-- Executar uma etapa por vez e aguardar evidÃƒÆ’Ã‚Âªncias.
+- Executar uma etapa por vez e aguardar evidÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âªncias.
 <!-- END NETOINFO-CURRENT-PLAN-20261206 -->
 ###### Checkpoint Consolidado (NETOINFO-CHECKPOINT-49OF49-d16d1d2)
 * Atualizado em: 2026-12-08 10:14:19 -03:00
@@ -286,3 +286,7 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 * Data/Hora: 2026-12-08 10:43:49 -03:00
 * Branch / HEAD: develop @ 4bce8bd (4bce8bd6ace41cd9264a77ba58421668b3b90187)
 * Validacao: NetoInfo.Api.Tests (23/23), NetoInfo.Api.UnitTests (49/49), NetoInfo.Agent (Release), @netoinfo/web (build) e apps\mobile (tsc --noEmit) verdes; PROD_DB_TOUCHED=False.
+##### Sincronizacao de Estado (NETOINFO-SYNC-86E904E)
+* Data/Hora: 2026-12-08 10:48:54 -03:00
+* Branch / HEAD: develop @ 86e904e (86e904e3c4466a4e18942e657980cbdb2f029188)
+* Validacao: NetoInfo.Api.Tests, NetoInfo.Api.UnitTests (49/49), NetoInfo.Agent (Release), @netoinfo/web (build) e apps\mobile (tsc --noEmit) verdes; 404 em inventarios por ID e OS cobertos; PROD_DB_TOUCHED=False.
