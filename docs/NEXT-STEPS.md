@@ -341,3 +341,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Higiene do repositorio e consolidacao do ciclo v0.1.0 concluida em develop (58d1631) com arvore limpa e banco netoinfo intacto.
 - [x] Tag anotada v0.1.0 criada e enviada para origin (v0.1.0); ciclo pos-v0.1.0 iniciado em develop.
 - [x] Pipeline verify-all.ps1 (5/5) e ci-develop.yml validados em develop (1ffa6f4) com 49/49 testes unitarios e banco netoinfo preservado; proxima frente: auditoria funcional de Work Orders/Equipment (Web/Mobile) e diagnosticos/homologacao do NetoInfo.Agent.
+- [x] NetoInfo.Agent (agents/windows/NetoInfo.Agent/Program.cs): guarda de payload JSON vazio/invalido antes do parse no sync validada em Release.

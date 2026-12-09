@@ -158,6 +158,13 @@ if (string.IsNullOrWhiteSpace(postLoginRequestToken))
 http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
 http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", postLoginRequestToken);
 
+// [DIAG-GUARD] Valida payload JSON coletado antes de desserializar
+if (string.IsNullOrWhiteSpace(stdout))
+{
+    Console.Error.WriteLine("Coleta de inventario retornou saida vazia.");
+    return 1;
+}
+
 using var invDoc = JsonDocument.Parse(stdout);
 DateTime? collectedAtUtc = null;
 if (invDoc.RootElement.TryGetProperty("collectedAtUtc", out var colProp) &&
