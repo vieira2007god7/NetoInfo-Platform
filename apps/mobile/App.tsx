@@ -521,6 +521,20 @@ export default function App() {
       setBusy(false);
     }
   };
+// [SAMPLE-INV-JSON] Preenche exemplo estruturado de inventario
+  const handleFillSampleInventoryJson = () => {
+    const sampleHost = inventoryHostName.trim() || "DESK-01";
+    const samplePayload = JSON.stringify({
+      hostName: sampleHost,
+      collectedAtUtc: new Date().toISOString(),
+      os: { name: "Windows 11 Pro", version: "24H2" },
+      cpu: { model: "Intel Core i5", cores: 6 },
+      memory: { totalGb: 16 },
+      storage: [{ mount: "C:", freeGb: 120, totalGb: 476 }]
+    });
+    setInventoryJsonInput(samplePayload);
+  };
+
 
   const resetEquipmentForm = () => {
     setEditingEquipmentId(null);
@@ -908,6 +922,8 @@ export default function App() {
             <View style={s.rowActions}>
               <Pressable style={s.primaryBtn} onPress={() => void handleSubmitInventory()} disabled={busy}>
                 <Text style={s.primaryBtnText}>Enviar inventario</Text>
+              </Pressable>              <Pressable style={s.secondaryBtn} onPress={handleFillSampleInventoryJson} disabled={busy}>
+                <Text style={s.secondaryBtnText}>JSON exemplo</Text>
               </Pressable>
               <Pressable style={s.secondaryBtn} onPress={() => void handleLoadInventories()} disabled={busy}>
                 <Text style={s.secondaryBtnText}>Listar inventarios ({inventories.length})</Text>

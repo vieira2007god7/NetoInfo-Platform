@@ -342,3 +342,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Tag anotada v0.1.0 criada e enviada para origin (v0.1.0); ciclo pos-v0.1.0 iniciado em develop.
 - [x] Pipeline verify-all.ps1 (5/5) e ci-develop.yml validados em develop (1ffa6f4) com 49/49 testes unitarios e banco netoinfo preservado; proxima frente: auditoria funcional de Work Orders/Equipment (Web/Mobile) e diagnosticos/homologacao do NetoInfo.Agent.
 - [x] NetoInfo.Agent (agents/windows/NetoInfo.Agent/Program.cs): guarda de payload JSON vazio/invalido antes do parse no sync validada em Release.
+- [x] Mobile (apps/mobile/App.tsx): acao 'JSON exemplo' adicionada ao inventario de hardware e validada via tsc --noEmit.

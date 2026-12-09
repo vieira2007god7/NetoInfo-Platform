@@ -233,3 +233,7 @@ etoinfo_test.
 ## Atualizacao Automatizada (2026-12-09 16:39 UTC)
 - Agente Windows (`agents/windows/NetoInfo.Agent/Program.cs`): adicionada validacao de `stdout` vazio/invalido antes de `JsonDocument.Parse` no `sync`, com build `Release` aprovado.
 - Banco de dados: `netoinfo` preservado; testes isolados em `netoinfo_test`.
+
+## Atualizacao Automatizada (2026-12-09 16:42 UTC)
+- Mobile (`apps/mobile/App.tsx`): adicionado botao `JSON exemplo` no fluxo de inventario de hardware para preencher payload estruturado rapidamente, com `tsc --noEmit` aprovado.
+- Banco de dados: `netoinfo` preservado; testes isolados em `netoinfo_test`.
