@@ -474,9 +474,13 @@ export default function App() {
     if (!selectedOrderDetail) return;
     clearFeedback();
     try {
+      const reasonClean = statusReason.trim();
+      if (nextStatus === "Cancelled" && !reasonClean) {
+        throw new Error("Informe o motivo para cancelar a ordem de servico.");
+      }
       await netoinfoApi.transitionWorkOrderStatus(selectedOrderDetail.id, {
         newStatus: nextStatus,
-        reason: cleanOrNull(statusReason),
+        reason: reasonClean || null,
         expectedVersion: selectedOrderDetail.version
       });
       setStatusReason("");
@@ -502,9 +506,13 @@ export default function App() {
     setNotice(null);
     try {
       const nextTarget = quickStatusTarget as WorkOrderStatus;
+      const quickReasonClean = quickStatusReason.trim();
+      if (nextTarget === "Cancelled" && !quickReasonClean) {
+        throw new Error("Informe o motivo para cancelar a ordem de servico.");
+      }
       await netoinfoApi.transitionWorkOrderStatus(selectedOrderDetail.id, {
         newStatus: nextTarget,
-        reason: quickStatusReason.trim() || null,
+        reason: quickReasonClean || null,
         expectedVersion: selectedOrderDetail.version
       });
       setQuickStatusReason("");
