@@ -126,6 +126,12 @@ export default function App() {
   const [inventories, setInventories] = useState<InventoryEntry[]>([]);
   const [clients, setClients] = useState<ClientSummary[]>([]);
   const [equipmentList, setEquipmentList] = useState<EquipmentSummary[]>([]);
+  const [editingEquipmentId, setEditingEquipmentId] = useState<string | null>(null);
+  const [eqCategory, setEqCategory] = useState("Notebook");
+  const [eqManufacturer, setEqManufacturer] = useState("");
+  const [eqModel, setEqModel] = useState("");
+  const [eqSerialNumber, setEqSerialNumber] = useState("");
+  const [eqIsActive, setEqIsActive] = useState(true);
   const [selectedClientId, setSelectedClientId] = useState("");
   const [selectedEquipmentId, setSelectedEquipmentId] = useState("");
   const [intakeContactName, setIntakeContactName] = useState("");
@@ -153,6 +159,86 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const normalizedBase = () => apiUrl.trim().replace(/\/+$/, "");
+
+  const resetEquipmentForm = () => {
+    setEditingEquipmentId(null);
+    setEqCategory("Notebook");
+    setEqManufacturer("");
+    setEqModel("");
+    setEqSerialNumber("");
+    setEqIsActive(true);
+  };
+
+  const handleStartEditEquipment = (item: EquipmentSummary) => {
+    setEditingEquipmentId(item.id);
+    setEqCategory(item.category);
+    setEqManufacturer(item.manufacturer ?? "");
+    setEqModel(item.model ?? "");
+    setEqSerialNumber(item.serialNumber ?? "");
+    setEqIsActive(Boolean(item.isActive));
+    setEquipmentId(item.id);
+    setErrorMsg(null);
+    setStatusMsg("Editando equipamento " + item.category + ".");
+  };
+
+  const handleSaveEquipment = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      const categoryClean = eqCategory.trim();
+      if (!categoryClean) throw new Error("Informe a categoria do equipamento.");
+
+      const token = csrfToken ?? (await fetchCsrf(base));
+      const payload = {
+        category: categoryClean,
+        manufacturer: eqManufacturer.trim() ? eqManufacturer.trim() : null,
+        model: eqModel.trim() ? eqModel.trim() : null,
+        serialNumber: eqSerialNumber.trim() ? eqSerialNumber.trim() : null,
+        isActive: eqIsActive
+      };
+
+      const isEdit = Boolean(editingEquipmentId);
+      const url = isEdit
+        ? base + "/api/v1/equipment/" + encodeURIComponent(editingEquipmentId as string)
+        : base + "/api/v1/equipment";
+      const method = isEdit ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": token
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const bodyText = await res.text();
+        throw new Error("Falha ao salvar equipamento (" + res.status + "): " + bodyText);
+      }
+
+      const saved = (await res.json()) as EquipmentSummary;
+      setEquipmentId(saved.id);
+      resetEquipmentForm();
+      setStatusMsg(isEdit ? "Equipamento atualizado com sucesso." : "Equipamento cadastrado com sucesso.");
+
+      const listRes = await fetch(base + "/api/v1/equipment?includeInactive=true", {
+        method: "GET",
+        credentials: "include"
+      });
+      if (listRes.ok) {
+        const listData = (await listRes.json()) as EquipmentSummary[];
+        setEquipmentList(Array.isArray(listData) ? listData : []);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao salvar equipamento.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const buildAuthHeaders = (): Record<string, string> => {
     const headers: Record<string, string> = {};
@@ -661,7 +747,82 @@ export default function App() {
           <Text style={s.subtitle}>Atendimento, diagnostico e gestao em um so lugar.</Text>
         </View>
 
-        <Text style={s.section}>ACESSO RAPIDO</Text>
+                <View style={s.card}>
+          <View style={s.body}>
+            <Text style={s.cardTitle}>
+              {editingEquipmentId ? "Editar equipamento" : "Novo equipamento"}
+            </Text>
+            <Text style={s.description}>
+              Cadastre ou atualize equipamentos vinculados ao catalogo da API.
+            </Text>
+            <TextInput
+              style={s.input}
+              value={eqCategory}
+              onChangeText={setEqCategory}
+              placeholder="Categoria (ex.: Notebook, Desktop, Impressora)"
+              placeholderTextColor="#71869c"
+            />
+            <TextInput
+              style={s.input}
+              value={eqManufacturer}
+              onChangeText={setEqManufacturer}
+              placeholder="Fabricante (opcional)"
+              placeholderTextColor="#71869c"
+            />
+            <TextInput
+              style={s.input}
+              value={eqModel}
+              onChangeText={setEqModel}
+              placeholder="Modelo (opcional)"
+              placeholderTextColor="#71869c"
+            />
+            <TextInput
+              style={s.input}
+              value={eqSerialNumber}
+              onChangeText={setEqSerialNumber}
+              placeholder="Numero de serie (opcional)"
+              placeholderTextColor="#71869c"
+            />
+            <Pressable
+              style={s.toggleRow}
+              onPress={() => setEqIsActive((prev) => !prev)}
+            >
+              <Text style={s.toggleText}>
+                Status: {eqIsActive ? "Ativo (isActive = true)" : "Inativo (isActive = false)"}
+              </Text>
+            </Pressable>
+            <View style={s.rowActions}>
+              <Pressable style={s.primaryBtn} onPress={handleSaveEquipment} disabled={busy}>
+                <Text style={s.primaryBtnText}>
+                  {editingEquipmentId ? "Salvar alteracoes" : "Cadastrar equipamento"}
+                </Text>
+              </Pressable>
+              {editingEquipmentId ? (
+                <Pressable style={s.secondaryBtn} onPress={resetEquipmentForm} disabled={busy}>
+                  <Text style={s.secondaryBtnText}>Cancelar edicao</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {equipmentList.length > 0 ? (
+              <View style={s.listBox}>
+                {equipmentList.map((eq) => (
+                  <View key={eq.id} style={s.listItem}>
+                    <Text style={s.listTitle}>
+                      {eq.category} {eq.manufacturer ? "- " + eq.manufacturer : ""} {eq.model ? eq.model : ""}
+                    </Text>
+                    <Text style={s.listMeta}>
+                      SN: {eq.serialNumber ?? "-"} | {eq.isActive ? "Ativo" : "Inativo"}
+                    </Text>
+                    <Pressable style={s.miniBtn} onPress={() => handleStartEditEquipment(eq)}>
+                      <Text style={s.miniBtnText}>Editar</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </View>
+<Text style={s.section}>ACESSO RAPIDO</Text>
         {cards.map(([n, t, d]) => (
           <View key={n} style={s.card}>
             <Text style={s.number}>{n}</Text>
@@ -1052,6 +1213,78 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
+  toggleRow: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#0e1828",
+    padding: 10,
+    marginTop: 8
+  },
+  toggleText: {
+    color: "#4cc4cb",
+    fontSize: 12,
+    fontWeight: "700"
+  },
+  rowActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 10
+  },
+  primaryBtn: {
+    backgroundColor: "#4cc4cb",
+    paddingHorizontal: 14,
+    paddingVertical: 10
+  },
+  primaryBtnText: {
+    color: "#0b1220",
+    fontSize: 12,
+    fontWeight: "800"
+  },
+  secondaryBtn: {
+    borderWidth: 1,
+    borderColor: "#4cc4cb",
+    paddingHorizontal: 12,
+    paddingVertical: 10
+  },
+  secondaryBtnText: {
+    color: "#4cc4cb",
+    fontSize: 12,
+    fontWeight: "700"
+  },
+  listBox: {
+    marginTop: 12,
+    gap: 8
+  },
+  listItem: {
+    borderWidth: 1,
+    borderColor: "#29384d",
+    backgroundColor: "#0b1220",
+    padding: 10
+  },
+  listTitle: {
+    color: "#eef3f8",
+    fontSize: 13,
+    fontWeight: "700"
+  },
+  listMeta: {
+    color: "#9eafc2",
+    fontSize: 11,
+    marginTop: 3
+  },
+  miniBtn: {
+    alignSelf: "flex-start",
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: "#4cc4cb",
+    paddingHorizontal: 10,
+    paddingVertical: 5
+  },
+  miniBtnText: {
+    color: "#4cc4cb",
+    fontSize: 11,
+    fontWeight: "700"
+  },
   safe: { flex: 1, backgroundColor: "#060b11" },
   container: { padding: 24, gap: 14 },
   brand: { color: "#eef4f8", fontSize: 28, fontWeight: "800", letterSpacing: 1 },
