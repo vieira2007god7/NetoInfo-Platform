@@ -50,6 +50,7 @@ jobs:
           npm --prefix apps/web run build
 
       - name: Install and typecheck apps/mobile
+        working-directory: apps/mobile
         run: |
           npm --prefix apps/mobile ci
-          npx --prefix apps/mobile tsc --noEmit
+          ./node_modules/.bin/tsc --project tsconfig.json --noEmit
