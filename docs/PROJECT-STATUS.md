@@ -224,3 +224,8 @@ etoinfo_test.
 ## Inicio do Ciclo Pos-v0.1.0 (2026-12-09 16:26 UTC)
 - Baseline / Tag: `v0.1.0` em `develop` / `origin/develop`
 - Banco de desenvolvimento (`netoinfo`): 100% intacto (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
+
+## Atualizacao Automatizada (2026-12-09 16:37 UTC)
+- Branch / Commit: `develop` @ `1ffa6f4` (pos-`v0.1.0`, `ci-develop.yml` ajustado para `./node_modules/.bin/tsc`).
+- Pipeline `verify-all.ps1` (5/5): `NetoInfo.Api.UnitTests` 49/49 aprovados, `NetoInfo.Agent` Release ok, `@netoinfo/web` build ok, `apps/mobile` `tsc --noEmit` ok.
+- Banco de dados: `netoinfo` preservado; testes isolados em `netoinfo_test`.

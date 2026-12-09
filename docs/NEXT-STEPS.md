@@ -340,3 +340,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Agente Windows (agents/windows/NetoInfo.Agent/Program.cs): comando sync com renovacao de CSRF pos-login e envio para POST /api/v1/inventories compilado em Release e publicado em develop (16eec3d).
 - [x] Higiene do repositorio e consolidacao do ciclo v0.1.0 concluida em develop (58d1631) com arvore limpa e banco netoinfo intacto.
 - [x] Tag anotada v0.1.0 criada e enviada para origin (v0.1.0); ciclo pos-v0.1.0 iniciado em develop.
+- [x] Pipeline verify-all.ps1 (5/5) e ci-develop.yml validados em develop (1ffa6f4) com 49/49 testes unitarios e banco netoinfo preservado; proxima frente: auditoria funcional de Work Orders/Equipment (Web/Mobile) e diagnosticos/homologacao do NetoInfo.Agent.
