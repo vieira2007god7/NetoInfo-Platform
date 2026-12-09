@@ -12,6 +12,20 @@ on:
 jobs:
   build-and-test:
     runs-on: windows-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: netoinfo_test
+          POSTGRES_USER: netoinfo_test_app
+          POSTGRES_PASSWORD: ci_netoinfo_test_pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout repository
@@ -39,6 +53,8 @@ jobs:
           dotnet restore agents/windows/NetoInfo.Agent/NetoInfo.Agent.csproj
 
       - name: Run .NET tests and build Agent
+        env:
+          NETOINFO_TEST_CONNECTION: "Host=127.0.0.1;Port=5432;Database=netoinfo_test;Username=netoinfo_test_app;Password=ci_netoinfo_test_pw"
         run: |
           dotnet test services/api/NetoInfo.Api.Tests/NetoInfo.Api.Tests.csproj -c Release --no-restore --nologo --verbosity minimal
           dotnet test tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj -c Release --no-restore --nologo --verbosity minimal
@@ -46,11 +62,11 @@ jobs:
 
       - name: Install and build @netoinfo/web
         run: |
-          npm --prefix apps/web ci
-          npm --prefix apps/web run build
+          npm.cmd --prefix apps/web ci
+          npm.cmd --prefix apps/web run build
 
       - name: Install and typecheck apps/mobile
         working-directory: apps/mobile
         run: |
-          npm --prefix apps/mobile ci
-          ./node_modules/.bin/tsc --project tsconfig.json --noEmit
+          npm.cmd ci
+          .\node_modules\.bin\tsc.cmd --project tsconfig.json --noEmit

@@ -242,3 +242,7 @@ etoinfo_test.
 - Branch ativa: `develop` sincronizada com `origin/develop` (base em `394ca18`).
 - Ultimas entregas validadas: guarda de payload JSON vazio/invalido no `NetoInfo.Agent` (`de48971`), acao `JSON exemplo` no `apps/mobile/App.tsx` com `tsc --noEmit` verde (`394ca18`), `verify-all.ps1` aprovado e `NetoInfo.Api.Tests` com 32/32 testes aprovados em `netoinfo_test`.
 - Banco de dados: `netoinfo` preservado sem alteracoes (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
+
+## Atualizacao de CI (2026-12-09 16:54 UTC)
+- Workflow `.github/workflows/ci-develop.yml`: adicionado servico `postgres:17` (`netoinfo_test`) com `NETOINFO_TEST_CONNECTION` nos testes .NET e corrigida execucao de `npm.cmd ci` + `tsc.cmd` em `apps/mobile`.
+- Banco de dados: `netoinfo` preservado (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
