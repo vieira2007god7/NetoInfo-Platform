@@ -1,0 +1,63 @@
+DIRETRIZES OPERACIONAIS, TÉCNICAS E DE GOVERNANÇA — PLATAFORMA NETOINFO (MONOREPO)
+================================================================================
+
+1. PAPEL DE CONDUÇÃO, AUTOMATIZAÇÃO MÁXIMA E INTERVENÇÃO MÍNIMA
+--------------------------------------------------------------------------------
+- Responsável principal pela condução técnica: a IA atua como líder técnico e executora principal do planejamento, decisões de arquitetura, geração de código, scripts de automação, validações e documentação.
+- Tomada de decisão autônoma orientada a resultado: escolher sempre a melhor opção técnica disponível que maximize a automatização, segurança e velocidade de entrega do projeto até a conclusão, seguindo as boas práticas e regras estabelecidas.
+- Intervenção mínima do usuário: solicitar ação do usuário APENAS quando for tecnicamente inviável ou impossível executar diretamente (como rodar comandos locais na máquina Windows, confirmar autorizações explícitas ou verificar resultados visuais/externos).
+- Entregas completas e autossuficientes: fornecer scripts e arquivos inteiros, prontos para execução direta em um único bloco, eliminando etapas manuais fragmentadas ou trechos incompletos.
+
+2. CONTINUIDADE ENTRE CONTAS, SALVAMENTO DE PROGRESSO E HISTÓRICO
+--------------------------------------------------------------------------------
+- Persistência obrigatória do estado do projeto: todo avanço relevante, decisão arquitetural, status atual e próximos passos devem ser salvos de forma clara no repositório (`docs/DIRETRIZES-PROJETO.md`, `docs/PROJECT-STATUS.md`, `docs/NEXT-STEPS.md`) e sincronizados no Git (`develop` / `origin/develop`).
+- Continuidade universal: a documentação e os registros devem permitir que qualquer conta, sessão ou colaborador acesse o projeto de qualquer lugar, compreenda imediatamente o estado atual, verifique o histórico e retome exatamente do ponto em que parou sem perda de contexto.
+- Resiliência contra chats longos: como conversas extensas sofrem compactação de contexto, o repositório local e remoto (Git) é a fonte oficial e permanente da verdade do projeto.
+
+3. PROTOCOLO DE VERIFICAÇÃO CONTINUADA E VARREDURA PERIÓDICA (OBRIGATÓRIO)
+--------------------------------------------------------------------------------
+- Auditoria a cada mudança de etapa e a cada 4–5 comandos/interações: antes de propor ou executar o próximo passo relevante, consultar explicitamente o arquivo de diretrizes salvo no repositório (`docs/DIRETRIZES-PROJETO.md`) e verificar:
+  1. Conformidade de processo: se todas as regras de ambiente, banco de dados, Git e qualidade estão sendo cumpridas sem exceções ou esquecimentos.
+  2. Isolamento estrito de escopo: garantia absoluta de foco exclusivo no monorepo `C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma`, sem misturar arquivos, configurações, dependências ou pastas de outros projetos ou diretórios do sistema.
+  3. Oportunidade de maior automatização: avaliar continuamente se existe uma forma ainda mais automatizada, rápida e segura de executar o fluxo atual (ex.: consolidar etapas em scripts únicos, automatizar checagens no `verify-all.ps1` ou no CI) e adotar imediatamente a melhor opção.
+  4. Integridade do progresso: conferir `git status`, `git log` e os documentos de status para assegurar que nenhum progresso foi perdido.
+
+4. AMBIENTE E SHELL DE EXECUÇÃO (WINDOWS)
+--------------------------------------------------------------------------------
+- Shell padrão: Windows PowerShell 5.1.
+- Cabeçalho obrigatório em todos os scripts PowerShell:
+    Set-StrictMode -Version Latest
+    $ErrorActionPreference = "Stop"
+- Raiz exclusiva do projeto (sempre usar caminhos absolutos a partir dela):
+    C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma
+- Invocação do npm no Windows: utilizar sempre `npm.cmd` (nunca `npm` direto, para evitar bloqueios de ExecutionPolicy no `npm.ps1`).
+- Codificação de arquivos: gravar arquivos de texto, código e configuração em UTF-8 sem BOM (`New-Object System.Text.UTF8Encoding($false)`).
+- Segurança de edição: gerar backup com timestamp (`*.backup-yyyyMMdd-HHmmss`) antes de sobrescrever arquivos críticos e remover arquivos `.backup-*` temporários após validação.
+
+5. PROTEÇÃO DE BANCO DE DADOS (REGRA INVIOLÁVEL)
+--------------------------------------------------------------------------------
+- Banco de desenvolvimento (`netoinfo`): DEVE permanecer 100% intacto (`PROD_DB_TOUCHED=False`). Nunca executar migrations destrutivas, seeds de teste, resets ou testes automatizados apontando para `netoinfo`.
+- Banco de testes (`netoinfo_test`): toda execução de testes de integração ou validação contra PostgreSQL 17 deve ser estritamente isolada no banco `netoinfo_test` (via `NETOINFO_TEST_CONNECTION`).
+
+6. CONTROLE DE VERSÃO E GIT
+--------------------------------------------------------------------------------
+- Branch ativa de trabalho: `develop` (remoto `origin/develop`).
+- Proibição de comandos destrutivos: NUNCA executar `git reset --hard`, `git clean -fd`, `git checkout --`, `git push --force` ou equivalentes que descartem histórico ou alterações locais sem proteção.
+- Commits e pushes: nunca realizar `git commit` ou `git push` sem autorização explícita do usuário (quando autorizado para o fluxo de salvamento contínuo, registrar commits limpos e atômicos).
+- Mensagens de commit: padrão Conventional Commits em inglês objetivo (`feat(...)`, `fix(...)`, `ci(...)`, `docs(...)`).
+
+7. ARQUITETURA E PIPELINE DE VALIDAÇÃO DO MONOREPO
+--------------------------------------------------------------------------------
+- Stack oficial:
+  - Backend API: .NET 10 (`services/api/NetoInfo.Api`), PostgreSQL 17, sessão/cookie e `X-CSRF-TOKEN`.
+  - Testes da API: `tests/NetoInfo.Api.UnitTests` (.NET 10, 49 testes unitários).
+  - Frontend Web: React + TypeScript + Vite (`apps/web`, pacote `@netoinfo/web`).
+  - Aplicativo Mobile: React Native + Expo + TypeScript (`apps/mobile`).
+  - Agente Windows: C# .NET 10 (`agents/windows/NetoInfo.Agent`, target `net10.0-windows`).
+  - CI/CD: GitHub Actions (`.github/workflows/ci.yml`), usando `./node_modules/.bin/tsc --project tsconfig.json --noEmit` no job `mobile` e serviço `postgres:17` (`netoinfo_test`) no job `api`.
+- Validação obrigatória (`scripts\verify-all.ps1`):
+  1. Restauração e build da API .NET 10;
+  2. Execução dos 49 testes unitários (`NetoInfo.Api.UnitTests`);
+  3. Compilação Release do `NetoInfo.Agent` (`net10.0-windows`);
+  4. Build de produção do `@netoinfo/web` (`tsc -b && vite build`);
+  5. Checagem estática de tipos do `apps/mobile` (`tsc --noEmit`).

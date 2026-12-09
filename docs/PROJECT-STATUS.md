@@ -210,3 +210,13 @@ etoinfo_test.
 - Branch / Commit base: `develop` @ `16eec3d`
 - Banco de desenvolvimento (`netoinfo`): 100% intacto (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
 - Agente Windows (`agents/windows/NetoInfo.Agent/Program.cs`): comando `sync` com renovacao de token CSRF apos autenticacao e envio de inventario para `POST /api/v1/inventories` validado em `Release`.
+
+## Fechamento de Ciclo v0.1.0 (2026-12-09 16:23 UTC)
+- Branch / Commit base: `develop` @ `58d1631`
+- Banco de desenvolvimento (`netoinfo`): 100% intacto (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
+- Entregas consolidadas e verificadas:
+  - API .NET 10 + 49 testes unitarios aprovados;
+  - Web React/Vite (`apps/web`) com gestao de clientes, equipamentos, OS e inspecao de inventarios;
+  - Mobile React Native/Expo (`apps/mobile`) com sessao/CSRF, abertura de OS, transicoes, itens, inventarios e cadastro/edicao de equipamentos;
+  - Agente Windows (`NetoInfo.Agent`) com coleta WMI/CIM e comando `sync` com renovacao de CSRF;
+  - Governanca e rastreabilidade persistidas em `docs/DIRETRIZES-PROJETO.md`, `docs/NEXT-STEPS.md` e `docs/PROJECT-STATUS.md`.
