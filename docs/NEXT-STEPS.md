@@ -332,3 +332,6 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 ### Ponto Atual (09/12/2026)
 - Transição de status de OS no *mobile* (POST /api/v1/work-orders/{id}/status) implementada e validada com scripts\verify-all.ps1 (49/49 testes unitários); próximo passo: avaliar fechamento/commit autorizado ou próximo incremento funcional.
 - Inclusão de itens na OS no *mobile* (POST /api/v1/work-orders/{id}/items) validada com scripts\\verify-all.ps1 (49/49 testes unitários); próximo passo: avaliar fechamento/commit autorizado ou limpeza de backups temporários.
+
+## Governança e Verificação Continuada
+- Consultar obrigatoriamente docs/DIRETRIZES-PROJETO.md a cada mudança de etapa e a cada 4–5 comandos para validar conformidade, isolamento de escopo e automatização máxima.
