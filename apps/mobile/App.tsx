@@ -366,6 +366,11 @@ export default function App() {
       const base = normalizedBase();
       if (!base) throw new Error("Informe a URL base da API.");
       if (!selectedOrder) throw new Error("Selecione uma Ordem de Servico primeiro.");
+      const nextStatusClean = nextStatus.trim();
+      const statusReasonClean = statusReason.trim();
+      if (nextStatusClean === "Cancelled" && !statusReasonClean) {
+        throw new Error("Informe o motivo para cancelar a Ordem de Servico.");
+      }
 
       const token = csrfToken ?? (await fetchCsrf(base));
       const res = await fetch(`${base}/api/v1/work-orders/${encodeURIComponent(selectedOrder.id)}/status`, {
@@ -376,8 +381,8 @@ export default function App() {
           ...buildAuthHeaders(token)
         },
         body: JSON.stringify({
-          newStatus: nextStatus.trim(),
-          reason: statusReason.trim() ? statusReason.trim() : null
+          newStatus: nextStatusClean,
+          reason: statusReasonClean ? statusReasonClean : null
         })
       });
 
@@ -558,6 +563,46 @@ export default function App() {
     setEqModel("");
     setEqSerialNumber("");
     setEqIsActive(true);
+  };
+  const handleDeactivateEquipment = async (item: EquipmentSummary) => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+
+      const token = csrfToken ?? (await fetchCsrf(base));
+      const res = await fetch(`${base}/api/v1/equipment/${encodeURIComponent(item.id)}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...buildAuthHeaders(token)
+        },
+        body: JSON.stringify({
+          category: item.category,
+          manufacturer: item.manufacturer ?? null,
+          model: item.model ?? null,
+          serialNumber: item.serialNumber ?? null,
+          isActive: false
+        })
+      });
+
+      if (!res.ok) {
+        const bodyText = await res.text();
+        throw new Error(`Falha ao inativar equipamento (${res.status}): ${bodyText}`);
+      }
+
+      if (editingEquipmentId === item.id) {
+        resetEquipmentForm();
+      }
+      setStatusMsg(`Equipamento ${item.category} inativado.`);
+      await handleLoadEquipmentList();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao inativar equipamento.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleStartEditEquipment = (item: EquipmentSummary) => {
@@ -902,6 +947,11 @@ export default function App() {
                       <Pressable style={s.miniBtn} onPress={() => setEquipmentId(eq.id)}>
                         <Text style={s.miniBtnText}>Usar ID</Text>
                       </Pressable>
+                      {eq.isActive ? (
+                        <Pressable style={s.miniBtn} onPress={() => void handleDeactivateEquipment(eq)} disabled={busy}>
+                          <Text style={s.miniBtnText}>Inativar</Text>
+                        </Pressable>
+                      ) : null}
                     </View>
                   </View>
                 ))}
