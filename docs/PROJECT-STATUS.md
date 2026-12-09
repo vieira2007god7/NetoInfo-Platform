@@ -248,3 +248,4 @@ etoinfo_test.
 - Banco de dados: `netoinfo` preservado (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
 - **2026-12-09 13:59:18 -03:00** ($branchName @ $headCommit): Resumo legível de inventários e inspeção rápida de JSON no Mobile (pps/mobile/App.tsx) + normalização de separador em summarizeInventoryJson na Web (pps/web/src/App.tsx). Web build e Mobile 	sc --noEmit aprovados. PROD_DB_TOUCHED=False.
 - **2026-12-09 14:05:18 -03:00** ($branchName @ $headCommit): Removido gatilho duplicado de push na branch develop em .github/workflows/ci.yml para evitar execucoes conflitantes com ci-develop.yml. PROD_DB_TOUCHED=False.
+- **2026-12-09 14:10:55 -03:00** ($branchName @ $headCommit): Gatilhos de ci.yml isolados para main e workflow_dispatch, mantendo ci-develop.yml como fluxo da develop. PROD_DB_TOUCHED=False.
