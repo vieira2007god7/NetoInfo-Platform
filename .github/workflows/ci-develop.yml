@@ -1,0 +1,55 @@
+name: NetoInfo CI (develop)
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/mobile/package-lock.json
+
+      - name: Restore .NET dependencies
+        run: |
+          dotnet restore services/api/NetoInfo.Api.Tests/NetoInfo.Api.Tests.csproj
+          dotnet restore tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj
+          dotnet restore agents/windows/NetoInfo.Agent/NetoInfo.Agent.csproj
+
+      - name: Run .NET tests and build Agent
+        run: |
+          dotnet test services/api/NetoInfo.Api.Tests/NetoInfo.Api.Tests.csproj -c Release --no-restore --nologo --verbosity minimal
+          dotnet test tests/NetoInfo.Api.UnitTests/NetoInfo.Api.UnitTests.csproj -c Release --no-restore --nologo --verbosity minimal
+          dotnet build agents/windows/NetoInfo.Agent/NetoInfo.Agent.csproj -c Release --no-restore --nologo --verbosity minimal
+
+      - name: Install and build @netoinfo/web
+        run: |
+          npm --prefix apps/web ci
+          npm --prefix apps/web run build
+
+      - name: Install and typecheck apps/mobile
+        run: |
+          npm --prefix apps/mobile ci
+          npx --prefix apps/mobile tsc --noEmit
