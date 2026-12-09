@@ -246,3 +246,4 @@ etoinfo_test.
 ## Atualizacao de CI (2026-12-09 16:54 UTC)
 - Workflow `.github/workflows/ci-develop.yml`: adicionado servico `postgres:17` (`netoinfo_test`) com `NETOINFO_TEST_CONNECTION` nos testes .NET e corrigida execucao de `npm.cmd ci` + `tsc.cmd` em `apps/mobile`.
 - Banco de dados: `netoinfo` preservado (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
+- **2026-12-09 13:59:18 -03:00** ($branchName @ $headCommit): Resumo legível de inventários e inspeção rápida de JSON no Mobile (pps/mobile/App.tsx) + normalização de separador em summarizeInventoryJson na Web (pps/web/src/App.tsx). Web build e Mobile 	sc --noEmit aprovados. PROD_DB_TOUCHED=False.
