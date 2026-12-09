@@ -10,9 +10,9 @@ if (!OperatingSystem.IsWindows())
 }
 
 var command = args.Length >= 1 ? args[0].Trim().ToLowerInvariant() : null;
-if (command is null || (command != "inventory" && command != "version" && command != "sync"))
+if (command is null || (command != "inventory" && command != "summary" && command != "version" && command != "sync"))
 {
-    Console.Error.WriteLine("Comando permitido: inventory | version | sync");
+    Console.Error.WriteLine("Comando permitido: inventory | summary | version | sync");
     return 64;
 }
 
@@ -91,6 +91,17 @@ if (command == "inventory")
 {
     using var document = JsonDocument.Parse(stdout);
     Console.WriteLine(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }));
+    return 0;
+}
+
+if (command == "summary")
+{
+    using var document = JsonDocument.Parse(stdout);
+    var root = document.RootElement;
+    var osCaption = root.TryGetProperty("operatingSystem", out var osEl) && osEl.ValueKind == JsonValueKind.Object && osEl.TryGetProperty("Caption", out var capEl) ? capEl.GetString() : "-";
+    var cpuName = root.TryGetProperty("processor", out var cpuEl) && cpuEl.ValueKind == JsonValueKind.Object && cpuEl.TryGetProperty("Name", out var nameEl) ? nameEl.GetString()?.Trim() : "-";
+    var diskCount = root.TryGetProperty("disks", out var disksEl) && disksEl.ValueKind == JsonValueKind.Array ? disksEl.GetArrayLength() : 0;
+    Console.WriteLine($"Host: {Environment.MachineName} | SO: {osCaption ?? "-"} | CPU: {cpuName ?? "-"} | Discos: {diskCount}");
     return 0;
 }
 
