@@ -220,3 +220,7 @@ etoinfo_test.
   - Mobile React Native/Expo (`apps/mobile`) com sessao/CSRF, abertura de OS, transicoes, itens, inventarios e cadastro/edicao de equipamentos;
   - Agente Windows (`NetoInfo.Agent`) com coleta WMI/CIM e comando `sync` com renovacao de CSRF;
   - Governanca e rastreabilidade persistidas em `docs/DIRETRIZES-PROJETO.md`, `docs/NEXT-STEPS.md` e `docs/PROJECT-STATUS.md`.
+
+## Inicio do Ciclo Pos-v0.1.0 (2026-12-09 16:26 UTC)
+- Baseline / Tag: `v0.1.0` em `develop` / `origin/develop`
+- Banco de desenvolvimento (`netoinfo`): 100% intacto (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
