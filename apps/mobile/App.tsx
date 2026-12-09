@@ -69,6 +69,20 @@ const cards = [
   ["04", "Catalogo", "Produtos e equipamentos disponiveis."]
 ] as const;
 
+function summarizeMobileInventoryJson(rawJson: string): string {
+  try {
+    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+    const parts: string[] = [];
+    if (typeof parsed.os === "string" && parsed.os.trim()) parts.push(`OS: ${parsed.os.trim()}`);
+    if (typeof parsed.operatingSystem === "string" && parsed.operatingSystem.trim()) parts.push(`SO: ${parsed.operatingSystem.trim()}`);
+    if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
+    if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
+    if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
+    return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
+  } catch {
+    return "JSON bruto";
+  }
+}
 export default function App() {
   const [apiUrl, setApiUrl] = useState("http://127.0.0.1:5080");
   const [email, setEmail] = useState("");
@@ -79,6 +93,7 @@ export default function App() {
 
   const [inventories, setInventories] = useState<InventoryEntry[]>([]);
   const [orderInventories, setOrderInventories] = useState<InventoryEntry[]>([]);
+  const [inspectedInventoryId, setInspectedInventoryId] = useState<string | null>(null);
 
   const [equipmentList, setEquipmentList] = useState<EquipmentSummary[]>([]);
   const [editingEquipmentId, setEditingEquipmentId] = useState<string | null>(null);
@@ -929,12 +944,46 @@ export default function App() {
                 <Text style={s.secondaryBtnText}>Listar inventarios ({inventories.length})</Text>
               </Pressable>
             </View>
-            {inventories.map((inv) => (
-              <View key={inv.id} style={s.listItem}>
-                <Text style={s.listTitle}>{inv.hostName}</Text>
-                <Text style={s.listMeta}>{inv.collectedAtUtc}</Text>
-              </View>
-            ))}
+            {orderInventories.map((inv) => {
+              const isOpen = inspectedInventoryId === inv.id;
+              return (
+                <View key={`wo-${inv.id}`} style={s.listItem}>
+                  <Text style={s.listTitle}>OS · {inv.hostName}</Text>
+                  <Text style={s.listMeta}>
+                    {summarizeMobileInventoryJson(inv.inventoryJson)} | {inv.collectedAtUtc}
+                  </Text>
+                  <View style={s.rowActions}>
+                    <Pressable
+                      style={s.miniBtn}
+                      onPress={() => setInspectedInventoryId(isOpen ? null : inv.id)}
+                    >
+                      <Text style={s.miniBtnText}>{isOpen ? "Ocultar JSON" : "Inspecionar"}</Text>
+                    </Pressable>
+                  </View>
+                  {isOpen ? <Text style={s.listMeta}>{inv.inventoryJson}</Text> : null}
+                </View>
+              );
+            })}
+            {inventories.map((inv) => {
+              const isOpen = inspectedInventoryId === inv.id;
+              return (
+                <View key={inv.id} style={s.listItem}>
+                  <Text style={s.listTitle}>{inv.hostName}</Text>
+                  <Text style={s.listMeta}>
+                    {summarizeMobileInventoryJson(inv.inventoryJson)} | {inv.collectedAtUtc}
+                  </Text>
+                  <View style={s.rowActions}>
+                    <Pressable
+                      style={s.miniBtn}
+                      onPress={() => setInspectedInventoryId(isOpen ? null : inv.id)}
+                    >
+                      <Text style={s.miniBtnText}>{isOpen ? "Ocultar JSON" : "Inspecionar"}</Text>
+                    </Pressable>
+                  </View>
+                  {isOpen ? <Text style={s.listMeta}>{inv.inventoryJson}</Text> : null}
+                </View>
+              );
+            })}
           </View>
         </View>
 

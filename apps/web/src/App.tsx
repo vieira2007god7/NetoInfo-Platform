@@ -67,7 +67,7 @@ function summarizeInventoryJson(rawJson: string): string {
     if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
     if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
     if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
-    return parts.length > 0 ? parts.join(" · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ") : "Inventario JSON";
+    return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
   } catch {
     return "JSON bruto";
   }
