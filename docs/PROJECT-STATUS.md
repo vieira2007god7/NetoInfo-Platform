@@ -197,3 +197,11 @@ Atualizado em: 01/12/2026
 ### Atualização Mobile (09/12/2026)
 - **Mobile (pps/mobile/App.tsx):** adicionada transição de status de Ordem de Serviço (POST /api/v1/work-orders/{id}/status com MOBILE_ALLOWED_TRANSITIONS, seletor de próximo status, motivo opcional e atualização automática do detalhe/lista) e ajuste do rótulo de recepção; 	sc --noEmit e scripts\verify-all.ps1 aprovados (49/49 testes unitários).
 - **Mobile (pps/mobile/App.tsx):** adicionada inclusão de itens na OS (POST /api/v1/work-orders/{id}/items com Service/Part, descrição, quantidade, valor unitário e desconto, bloqueada em OS terminal e com recarga automática de detalhe e lista); scripts\\verify-all.ps1 aprovado (49/49 testes unitários).
+
+## Atualizacao Automatizada (2026-12-09 16:20 UTC)
+- Branch / Commit base: develop @ $HeadShort
+- Banco de desenvolvimento (
+etoinfo): 100% intacto (PROD_DB_TOUCHED=False); testes isolados em 
+etoinfo_test.
+- Mobile (pps/mobile/App.tsx): sessao/CSRF, abertura de OS (POST /api/v1/work-orders), selecao de clientes, transicoes de status, itens, inventarios e cadastro/edicao de equipamentos (POST/PUT /api/v1/equipment) validados com 	sc --noEmit.
+- Pipeline unificado (scripts\verify-all.ps1): executado com sucesso.
