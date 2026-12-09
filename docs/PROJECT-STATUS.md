@@ -205,3 +205,8 @@ etoinfo): 100% intacto (PROD_DB_TOUCHED=False); testes isolados em
 etoinfo_test.
 - Mobile (pps/mobile/App.tsx): sessao/CSRF, abertura de OS (POST /api/v1/work-orders), selecao de clientes, transicoes de status, itens, inventarios e cadastro/edicao de equipamentos (POST/PUT /api/v1/equipment) validados com 	sc --noEmit.
 - Pipeline unificado (scripts\verify-all.ps1): executado com sucesso.
+
+## Atualizacao Automatizada (2026-12-09 16:21 UTC)
+- Branch / Commit base: `develop` @ `16eec3d`
+- Banco de desenvolvimento (`netoinfo`): 100% intacto (`PROD_DB_TOUCHED=False`); testes isolados em `netoinfo_test`.
+- Agente Windows (`agents/windows/NetoInfo.Agent/Program.cs`): comando `sync` com renovacao de token CSRF apos autenticacao e envio de inventario para `POST /api/v1/inventories` validado em `Release`.
