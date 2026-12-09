@@ -322,3 +322,13 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 * Data/Hora: 2026-12-08 11:40:03 -03:00
 * Branch / HEAD: develop @ a5f08fb (a5f08fb9082edde1945fa5795bbd28a573f5207c)
 * Status: Bloco de filtros/inventarios em mobile e web validado em Release com banco netoinfo preservado.
+<!-- BEGIN NETOINFO-NEXT-20261209 -->
+## Proximos Passos - Atualizacao 09/12/2026
+1. Consolidar o proximo incremento funcional de WorkOrders e Equipment (paridade entre Web e Mobile e cobertura de cenarios de borda).
+2. Validar em ambiente real/dispositivo (Windows 10/11 e dispositivo/emulador mobile) conforme evolucao dos modulos.
+3. Deixar auditoria documental/estrutural mais ampla para o encerramento da etapa.
+<!-- END NETOINFO-NEXT-20261209 -->
+
+### Ponto Atual (09/12/2026)
+- Transição de status de OS no *mobile* (POST /api/v1/work-orders/{id}/status) implementada e validada com scripts\verify-all.ps1 (49/49 testes unitários); próximo passo: avaliar fechamento/commit autorizado ou próximo incremento funcional.
+- Inclusão de itens na OS no *mobile* (POST /api/v1/work-orders/{id}/items) validada com scripts\\verify-all.ps1 (49/49 testes unitários); próximo passo: avaliar fechamento/commit autorizado ou limpeza de backups temporários.

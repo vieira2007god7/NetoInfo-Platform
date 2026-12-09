@@ -74,6 +74,16 @@ interface WorkOrderSummary {
   statusHistory?: WorkOrderStatusEntry[];
 }
 
+const MOBILE_ALLOWED_TRANSITIONS: Record<string, string[]> = {
+  Open: ["AwaitingApproval", "InProgress", "Cancelled"],
+  AwaitingApproval: ["InProgress", "Cancelled"],
+  InProgress: ["AwaitingParts", "AwaitingPickup", "Completed", "Cancelled"],
+  AwaitingParts: ["InProgress", "Cancelled"],
+  AwaitingPickup: ["Completed", "Cancelled"],
+  Completed: [],
+  Cancelled: []
+};
+
 function summarizeMobileInventory(rawJson: string): string {
   try {
     const parsed = JSON.parse(rawJson) as Record<string, unknown>;
@@ -128,6 +138,13 @@ export default function App() {
   const [selectedOrder, setSelectedOrder] = useState<WorkOrderSummary | null>(null);
   const [orderInventories, setOrderInventories] = useState<InventoryEntry[]>([]);
   const [orderInvSearch, setOrderInvSearch] = useState("");
+  const [nextWoStatus, setNextWoStatus] = useState("");
+  const [statusReason, setStatusReason] = useState("");
+  const [woItemType, setWoItemType] = useState<"Service" | "Part">("Service");
+  const [woItemDescription, setWoItemDescription] = useState("");
+  const [woItemQuantity, setWoItemQuantity] = useState("1");
+  const [woItemUnitPrice, setWoItemUnitPrice] = useState("0");
+  const [woItemDiscount, setWoItemDiscount] = useState("0");
   const [invHostName, setInvHostName] = useState("");
   const [invWorkOrderId, setInvWorkOrderId] = useState("");
   const [invPayloadText, setInvPayloadText] = useState(DEFAULT_INVENTORY_JSON);
@@ -510,6 +527,9 @@ export default function App() {
       const detail = (await detailRes.json()) as WorkOrderSummary;
       setSelectedOrder(detail);
       setInvWorkOrderId(detail.id);
+      const allowedNext = MOBILE_ALLOWED_TRANSITIONS[detail.status] ?? [];
+      setNextWoStatus(allowedNext[0] ?? "");
+      setStatusReason("");
 
       if (invRes.ok) {
         const invList = (await invRes.json()) as InventoryEntry[];
@@ -522,6 +542,98 @@ export default function App() {
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Erro ao abrir ordem de servico.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTransitionWorkOrderStatus = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      if (!selectedOrder) throw new Error("Selecione uma ordem de servico primeiro.");
+      if (!nextWoStatus.trim()) throw new Error("Selecione o proximo status da OS.");
+
+      const activeToken = csrfToken ?? (await fetchCsrf(base));
+      const res = await fetch(`${base}/api/v1/work-orders/${encodeURIComponent(selectedOrder.id)}/status`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": activeToken
+        },
+        body: JSON.stringify({
+          newStatus: nextWoStatus.trim(),
+          reason: statusReason.trim() || null
+        })
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao alterar status da OS (${res.status}).`);
+      }
+
+      await loadOrdersList(base);
+      await handleSelectWorkOrder(selectedOrder.id);
+      setStatusMsg(`Status da OS ${selectedOrder.number} atualizado para ${nextWoStatus.trim()}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao alterar status da OS.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAddWorkOrderItem = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const base = normalizedBase();
+      if (!base) throw new Error("Informe a URL base da API.");
+      if (!selectedOrder) throw new Error("Selecione uma ordem de servico primeiro.");
+
+      const desc = woItemDescription.trim();
+      if (!desc) throw new Error("Informe a descricao do item da OS.");
+
+      const qty = Number(woItemQuantity.replace(",", "."));
+      const unitPrice = Number(woItemUnitPrice.replace(",", "."));
+      const discount = Number(woItemDiscount.replace(",", "."));
+      if (!Number.isFinite(qty) || qty <= 0) throw new Error("Quantidade invalida.");
+      if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new Error("Valor unitario invalido.");
+      if (!Number.isFinite(discount) || discount < 0) throw new Error("Desconto invalido.");
+
+      const activeToken = csrfToken ?? (await fetchCsrf(base));
+      const res = await fetch(`${base}/api/v1/work-orders/${encodeURIComponent(selectedOrder.id)}/items`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": activeToken
+        },
+        body: JSON.stringify({
+          itemType: woItemType,
+          description: desc,
+          quantity: qty,
+          unitPrice,
+          discount
+        })
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `Falha ao adicionar item na OS (${res.status}).`);
+      }
+
+      setWoItemDescription("");
+      setWoItemQuantity("1");
+      setWoItemUnitPrice("0");
+      setWoItemDiscount("0");
+      await loadOrdersList(base);
+      await handleSelectWorkOrder(selectedOrder.id);
+      setStatusMsg(`Item adicionado na OS ${selectedOrder.number}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao adicionar item na OS.");
     } finally {
       setBusy(false);
     }
@@ -844,6 +956,38 @@ export default function App() {
                 <Text style={s.meta}>
                   Historico: {selectedOrder.statusHistory.map((h) => h.newStatus).join(" -> ")}
                 </Text>
+              )}
+
+              {(MOBILE_ALLOWED_TRANSITIONS[selectedOrder.status] ?? []).length > 0 && (
+                <View style={{ marginTop: 8, gap: 6 }}>
+                  <Text style={s.fieldLabel}>Alterar Status da OS</Text>
+                  <View style={s.chipRow}>
+                    {(MOBILE_ALLOWED_TRANSITIONS[selectedOrder.status] ?? []).map((st) => (
+                      <Pressable
+                        key={st}
+                        style={[s.chip, nextWoStatus === st && s.chipActive]}
+                        onPress={() => setNextWoStatus(st)}
+                        disabled={busy}
+                      >
+                        <Text style={s.chipText}>{st}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <TextInput
+                    style={s.input}
+                    value={statusReason}
+                    onChangeText={setStatusReason}
+                    placeholder="Motivo da transicao (opcional)"
+                    placeholderTextColor="#71869c"
+                  />
+                  <Pressable
+                    style={[s.btn, s.btnAlt]}
+                    onPress={() => void handleTransitionWorkOrderStatus()}
+                    disabled={busy}
+                  >
+                    <Text style={s.btnText}>Atualizar Status da OS</Text>
+                  </Pressable>
+                </View>
               )}
 
               <Text style={[s.fieldLabel, { marginTop: 8 }]}>

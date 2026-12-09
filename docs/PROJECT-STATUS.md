@@ -1,4 +1,4 @@
-﻿# NETOINFO PLATFORM - ESTADO DO PROJETO
+# NETOINFO PLATFORM - ESTADO DO PROJETO
 
 Atualizado em: 01/12/2026
 
@@ -184,3 +184,16 @@ Atualizado em: 01/12/2026
 - Status global verde não substitui inspeção individual dos jobs.
 - Não declarar produção, deploy ou homologação em dispositivos sem evidência.
 <!-- END NETOINFO-STATUS-20261206 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261209 -->
+## Progresso Real Consolidado - 09/12/2026
+- Branch e HEAD: develop @ 82d50af (sincronizada com origin/develop; arvore limpa; PROD_DB_TOUCHED=False).
+- API (.NET 10 / PostgreSQL 17): endpoints de seguranca, Equipment, WorkOrders e Inventories sob AdminOnly e RequireAntiforgery(); 49/49 testes unitarios aprovados em Release.
+- Web (@netoinfo/web): build de producao (tsc -b && vite build) aprovado; telas de clientes, equipamentos, ordens de servico e inventarios integradas.
+- Mobile (apps/mobile): tsc --noEmit aprovado; autenticacao, renovacao CSRF, filtros/codificacao e envio/consulta de inventarios implementados.
+- Agente Windows (NetoInfo.Agent): build Release (net10.0-windows) aprovado; coleta de inventario em JSON implementada.
+- Banco: netoinfo preservado; netoinfo_test isolado para testes.
+<!-- END NETOINFO-PROGRESS-20261209 -->
+
+### Atualização Mobile (09/12/2026)
+- **Mobile (pps/mobile/App.tsx):** adicionada transição de status de Ordem de Serviço (POST /api/v1/work-orders/{id}/status com MOBILE_ALLOWED_TRANSITIONS, seletor de próximo status, motivo opcional e atualização automática do detalhe/lista) e ajuste do rótulo de recepção; 	sc --noEmit e scripts\verify-all.ps1 aprovados (49/49 testes unitários).
+- **Mobile (pps/mobile/App.tsx):** adicionada inclusão de itens na OS (POST /api/v1/work-orders/{id}/items com Service/Part, descrição, quantidade, valor unitário e desconto, bloqueada em OS terminal e com recarga automática de detalhe e lista); scripts\\verify-all.ps1 aprovado (49/49 testes unitários).
