@@ -1,7 +1,6 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 
 if (!OperatingSystem.IsWindows())
@@ -10,10 +9,7 @@ if (!OperatingSystem.IsWindows())
     return 2;
 }
 
-var command = args.Length >= 1
-    ? args[0].Trim().ToLowerInvariant()
-    : null;
-
+var command = args.Length >= 1 ? args[0].Trim().ToLowerInvariant() : null;
 if (command is null || (command != "inventory" && command != "version" && command != "sync"))
 {
     Console.Error.WriteLine("Comando permitido: inventory | version | sync");
@@ -33,7 +29,14 @@ $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1 Name, NumberOfCo
 $ram = Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory
 $board = Get-CimInstance Win32_BaseBoard | Select-Object Manufacturer, Product
 $disks = Get-CimInstance Win32_DiskDrive | Select-Object Model, MediaType, Size, InterfaceType
-[pscustomobject]@{ collectedAtUtc=(Get-Date).ToUniversalTime().ToString('o'); operatingSystem=$os; processor=$cpu; memory=$ram; baseBoard=$board; disks=@($disks) } | ConvertTo-Json -Depth 5
+[pscustomobject]@{
+  collectedAtUtc  = (Get-Date).ToUniversalTime().ToString('o')
+  operatingSystem = $os
+  processor       = $cpu
+  memory          = $ram
+  baseBoard       = $board
+  disks           = @($disks)
+} | ConvertTo-Json -Depth 5
 ";
 
 var psi = new ProcessStartInfo
@@ -63,17 +66,19 @@ try
     await process.WaitForExitAsync(cts.Token);
     stdout = await stdoutTask;
     var stderr = await stderrTask;
+
     if (process.ExitCode != 0)
     {
-        Console.Error.WriteLine(string.IsNullOrWhiteSpace(stderr) ? "Falha no inventário." : stderr);
+        Console.Error.WriteLine(string.IsNullOrWhiteSpace(stderr) ? "Falha no inventario." : stderr);
         return process.ExitCode;
     }
+
     using var _ = JsonDocument.Parse(stdout);
 }
 catch (OperationCanceledException)
 {
     try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
-    Console.Error.WriteLine("Inventário excedeu 30 segundos e foi cancelado.");
+    Console.Error.WriteLine("Inventario excedeu 30 segundos e foi cancelado.");
     return 124;
 }
 catch (Exception ex)
@@ -89,7 +94,6 @@ if (command == "inventory")
     return 0;
 }
 
-// Comando 'sync': envia inventário para POST /api/v1/inventories
 var apiUrl = Environment.GetEnvironmentVariable("NETOINFO_API_URL")?.TrimEnd('/');
 var email = Environment.GetEnvironmentVariable("NETOINFO_API_EMAIL")?.Trim();
 var password = Environment.GetEnvironmentVariable("NETOINFO_API_PASSWORD");
@@ -102,7 +106,7 @@ if (string.IsNullOrWhiteSpace(apiUrl) ||
     !Guid.TryParse(equipmentIdRaw, out var equipmentId) ||
     equipmentId == Guid.Empty)
 {
-    Console.Error.WriteLine("Para 'sync', configure NETOINFO_API_URL, NETOINFO_API_EMAIL, NETOINFO_API_PASSWORD e NETOINFO_EQUIPMENT_ID (GUID válido).");
+    Console.Error.WriteLine("Para 'sync', configure NETOINFO_API_URL, NETOINFO_API_EMAIL, NETOINFO_API_PASSWORD e NETOINFO_EQUIPMENT_ID (GUID valido).");
     return 64;
 }
 
@@ -111,7 +115,7 @@ if (!string.IsNullOrWhiteSpace(workOrderIdRaw))
 {
     if (!Guid.TryParse(workOrderIdRaw, out var parsedWo) || parsedWo == Guid.Empty)
     {
-        Console.Error.WriteLine("NETOINFO_WORK_ORDER_ID inválido.");
+        Console.Error.WriteLine("NETOINFO_WORK_ORDER_ID invalido.");
         return 64;
     }
     workOrderId = parsedWo;
@@ -127,7 +131,7 @@ var csrfJson = await csrfResp.Content.ReadFromJsonAsync<JsonElement>();
 var requestToken = csrfJson.TryGetProperty("requestToken", out var rt) ? rt.GetString() : null;
 if (string.IsNullOrWhiteSpace(requestToken))
 {
-    Console.Error.WriteLine("Não foi possível obter requestToken CSRF.");
+    Console.Error.WriteLine("Nao foi possivel obter requestToken CSRF.");
     return 1;
 }
 
@@ -140,6 +144,19 @@ if (!loginResp.IsSuccessStatusCode)
     Console.Error.WriteLine($"Falha no login ({(int)loginResp.StatusCode}).");
     return 1;
 }
+
+using var postLoginCsrfResp = await http.GetAsync("api/v1/security/csrf");
+postLoginCsrfResp.EnsureSuccessStatusCode();
+var postLoginCsrfJson = await postLoginCsrfResp.Content.ReadFromJsonAsync<JsonElement>();
+var postLoginRequestToken = postLoginCsrfJson.TryGetProperty("requestToken", out var postRt) ? postRt.GetString() : null;
+if (string.IsNullOrWhiteSpace(postLoginRequestToken))
+{
+    Console.Error.WriteLine("Nao foi possivel renovar requestToken CSRF apos o login.");
+    return 1;
+}
+
+http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", postLoginRequestToken);
 
 using var invDoc = JsonDocument.Parse(stdout);
 DateTime? collectedAtUtc = null;
@@ -159,26 +176,13 @@ var payload = new
     Inventory = invDoc.RootElement
 };
 
-// Renova o token CSRF apos o login para acompanhar o cookie autenticado da sessao
-using var postLoginCsrfResp = await http.GetAsync("api/v1/security/csrf");
-postLoginCsrfResp.EnsureSuccessStatusCode();
-var postLoginCsrfJson = await postLoginCsrfResp.Content.ReadFromJsonAsync<JsonElement>();
-var postLoginRequestToken = postLoginCsrfJson.TryGetProperty("requestToken", out var postRt) ? postRt.GetString() : null;
-if (string.IsNullOrWhiteSpace(postLoginRequestToken))
-{
-    Console.Error.WriteLine("Não foi possível renovar requestToken CSRF após o login.");
-    return 1;
-}
-http.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
-http.DefaultRequestHeaders.Add("X-CSRF-TOKEN", postLoginRequestToken);
 using var syncResp = await http.PostAsJsonAsync("api/v1/inventories", payload);
 var bodyText = await syncResp.Content.ReadAsStringAsync();
 if (!syncResp.IsSuccessStatusCode)
 {
-    Console.Error.WriteLine($"Falha ao enviar inventário ({(int)syncResp.StatusCode}): {bodyText}");
+    Console.Error.WriteLine($"Falha ao enviar inventario ({(int)syncResp.StatusCode}): {bodyText}");
     return 1;
 }
 
 Console.WriteLine(bodyText);
 return 0;
-
