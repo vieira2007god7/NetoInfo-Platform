@@ -336,3 +336,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 ## Governança e Verificação Continuada
 - Consultar obrigatoriamente docs/DIRETRIZES-PROJETO.md a cada mudança de etapa e a cada 4–5 comandos para validar conformidade, isolamento de escopo e automatização máxima.
 - [x] Mobile (apps/mobile/App.tsx): cadastro e edicao de equipamentos (POST/PUT /api/v1/equipment) validados com tsc --noEmit e publicados em develop (0ec6980).
+- [x] Mobile (apps/mobile/App.tsx): abertura de OS (POST /api/v1/work-orders), selecao de clientes, transicoes de status, itens, inventarios e cadastro/edicao de equipamentos validados com tsc --noEmit e publicados em develop (03abd10).
