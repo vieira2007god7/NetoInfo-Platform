@@ -25,6 +25,12 @@ function Assert-TestDbOnly([string]$connStr) {
   if ($connStr -match "(?i)(Database|Initial Catalog)\s*=\s*netoinfo\b") {
     throw "Seguranca: proibido usar o banco de producao 'netoinfo' em testes."
   }
+  if ($connStr -notmatch "(?i)(Host|Server)\s*=\s*localhost\b" -or $connStr -notmatch "(?i)\bPort\s*=\s*5432\b") {
+    throw "Seguranca: testes exigem Host=localhost;Port=5432."
+  }
+  if ($connStr -notmatch "(?i)(Username|User Id)\s*=\s*netoinfo_test_app\b") {
+    throw "Seguranca: testes exigem Username=netoinfo_test_app."
+  }
 }
 
 function Invoke-CheckedNative([string]$StepLabel, [scriptblock]$Command) {
@@ -38,7 +44,7 @@ if (-not [string]::IsNullOrWhiteSpace($TestConnectionString)) {
   $env:NETOINFO_TEST_CONNECTION = $TestConnectionString
 }
 elseif ([string]::IsNullOrWhiteSpace($env:NETOINFO_TEST_CONNECTION)) {
-  $env:NETOINFO_TEST_CONNECTION = "Host=localhost;Port=5432;Database=netoinfo_test;Username=postgres;Password=postgres"
+  $env:NETOINFO_TEST_CONNECTION = "Host=localhost;Port=5432;Database=netoinfo_test;Username=netoinfo_test_app;Password=netoinfo_test_app"
 }
 
 Assert-TestDbOnly $env:NETOINFO_TEST_CONNECTION
