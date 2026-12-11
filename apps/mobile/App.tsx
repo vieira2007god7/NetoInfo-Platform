@@ -524,6 +524,12 @@ export default function App() {
       const eq = equipmentId.trim();
       if (!eq) throw new Error("Informe o ID do equipamento.");
       if (!inventoryHostName.trim()) throw new Error("Informe o nome do host.");
+      const inventoryPayloadRaw = inventoryJsonInput.trim() || "{}";
+      try {
+        JSON.parse(inventoryPayloadRaw);
+      } catch {
+        throw new Error("JSON de inventario invalido.");
+      }
 
       const token = csrfToken ?? (await fetchCsrf(base));
       const res = await fetch(`${base}/api/v1/inventories`, {
@@ -537,7 +543,7 @@ export default function App() {
           equipmentId: eq,
           workOrderId: selectedOrder ? selectedOrder.id : null,
           hostName: inventoryHostName.trim(),
-          inventoryJson: inventoryJsonInput.trim() || "{}"
+          inventoryJson: inventoryPayloadRaw
         })
       });
 
