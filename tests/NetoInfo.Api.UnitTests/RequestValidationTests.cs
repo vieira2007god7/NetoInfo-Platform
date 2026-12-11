@@ -13,4 +13,5 @@ public class RequestValidationTests
     [Fact] public void Status_RejectsInvalidEnumAndEmptyVersion() { var e=RequestValidation.Status(new StatusRequest((WorkOrderStatus)99,null,Guid.Empty)); Assert.Contains("newStatus",e.Keys); Assert.Contains("expectedVersion",e.Keys); }
     [Fact] public void Login_RequiresEmailAndPassword() { var e=RequestValidation.Login(new LoginRequest(" ","")); Assert.Contains("email",e.Keys); Assert.Contains("password",e.Keys); }
     [Fact] public void Login_RejectsPasswordOver256() => Assert.Contains("password",RequestValidation.Login(new LoginRequest("admin@example.com",new string('P',257))).Keys);
+    [Fact] public void HardwareInventory_RejectsEmptyEquipmentId() { var doc = System.Text.Json.JsonDocument.Parse("{}"); var e = RequestValidation.HardwareInventory(new HardwareInventoryRequest(Guid.Empty, null, "HOST-01", DateTime.UtcNow, doc.RootElement.Clone())); Assert.Contains("equipmentId", e.Keys); }
 }
