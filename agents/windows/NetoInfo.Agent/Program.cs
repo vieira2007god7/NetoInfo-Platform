@@ -176,13 +176,28 @@ if (string.IsNullOrWhiteSpace(stdout))
     return 1;
 }
 
-using var invDoc = JsonDocument.Parse(stdout);
+JsonDocument invDoc;
+try
+{
+    invDoc = JsonDocument.Parse(stdout);
+}
+catch (JsonException ex)
+{
+    Console.Error.WriteLine($"JSON de inventario invalido: {ex.Message}");
+    return 1;
+}
+
+using var _invDoc = invDoc;
 DateTime? collectedAtUtc = null;
 if (invDoc.RootElement.TryGetProperty("collectedAtUtc", out var colProp) &&
     colProp.ValueKind == JsonValueKind.String &&
-    DateTime.TryParse(colProp.GetString(), out var parsedDt))
+    DateTime.TryParse(
+        colProp.GetString(),
+        System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+        out var parsedDt))
 {
-    collectedAtUtc = parsedDt.ToUniversalTime();
+    collectedAtUtc = parsedDt;
 }
 
 var payload = new
