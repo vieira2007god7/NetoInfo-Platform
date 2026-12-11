@@ -344,3 +344,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] NetoInfo.Agent (agents/windows/NetoInfo.Agent/Program.cs): guarda de payload JSON vazio/invalido antes do parse no sync validada em Release.
 - [x] Mobile (apps/mobile/App.tsx): acao 'JSON exemplo' adicionada ao inventario de hardware e validada via tsc --noEmit.
 - [ ] Proxima sessao (mobile/web): adicionar resumo legivel e inspeccao rapida dos itens listados em inventories/orderInventories.
+- [x] Automacao de verificacao de builds (scripts/verify-targets.ps1), snapshot de estado (scripts/status-snapshot.ps1) e handoff (f551d30) publicadas em develop.
