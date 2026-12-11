@@ -271,3 +271,12 @@ etoinfo_test.
   - Scripts auxiliares de verificacao de builds (scripts/verify-targets.ps1) e snapshot de status (scripts/status-snapshot.ps1) em UTF-8 sem BOM (7fb1b0d, fc99b34).
   - Handoff atualizado em HANDOFF_ATUAL.md e validado com scripts/verify-targets.ps1 (f551d30).
 <!-- END NETOINFO-PROGRESS-20261211-F551D30 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-54CC234 -->
+## Atualizacao de Estado - 2026-12-11 11:22:37 -03:00
+- Branch / Commit base: develop @ 54cc234 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Mensagens UTF-8 restauradas em RequestValidation.cs (commit 9242c03).
+  - Validacao de descricao obrigatoria na abertura de OS em apps/web/src/App.tsx (commit 9b821d9).
+  - Handoff sincronizado na branch develop (commit 54cc234) e builds direcionados validados.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-54CC234 -->

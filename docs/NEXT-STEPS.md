@@ -345,3 +345,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Mobile (apps/mobile/App.tsx): acao 'JSON exemplo' adicionada ao inventario de hardware e validada via tsc --noEmit.
 - [ ] Proxima sessao (mobile/web): adicionar resumo legivel e inspeccao rapida dos itens listados em inventories/orderInventories.
 - [x] Automacao de verificacao de builds (scripts/verify-targets.ps1), snapshot de estado (scripts/status-snapshot.ps1) e handoff (f551d30) publicadas em develop.
+- [x] Bloco consolidado em develop: UTF-8 em RequestValidation.cs (9242c03), validacao de descricao de OS na Web (9b821d9) e handoff em 54cc234.
