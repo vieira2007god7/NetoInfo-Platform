@@ -766,15 +766,7 @@ export default function App() {
                         onChange={(e) => setWoNotes(e.target.value)}
                       />
                     </label>
-                    <label className="checkbox-inline span-2">
-                    <input
-                      type="checkbox"
-                      checked={eqIsActive}
-                      onChange={(e) => setEqIsActive(e.target.checked)}
-                    />
-                    Equipamento ativo
-                  </label>
-                  <div className="form-actions span-2">
+                    <div className="form-actions span-2">
                       <button type="submit" className="primary-btn" disabled={!woClientId}>
                         Abrir Ordem de Servico
                       </button>
@@ -951,15 +943,7 @@ export default function App() {
                               }
                             />
                           </label>
-                          <label className="checkbox-inline span-2">
-                    <input
-                      type="checkbox"
-                      checked={eqIsActive}
-                      onChange={(e) => setEqIsActive(e.target.checked)}
-                    />
-                    Equipamento ativo
-                  </label>
-                  <div className="form-actions span-2">
+                          <div className="form-actions span-2">
                             <button type="submit" className="primary-btn">
                               Aplicar Transicao de Status
                             </button>
@@ -1290,14 +1274,6 @@ export default function App() {
                       value={clientNotes}
                       onChange={(e) => setClientNotes(e.target.value)}
                     />
-                  </label>
-                  <label className="checkbox-inline span-2">
-                    <input
-                      type="checkbox"
-                      checked={eqIsActive}
-                      onChange={(e) => setEqIsActive(e.target.checked)}
-                    />
-                    Equipamento ativo
                   </label>
                   <div className="form-actions span-2">
                     <button type="submit" className="primary-btn">
