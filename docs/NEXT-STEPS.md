@@ -346,3 +346,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Mobile (apps/mobile/App.tsx): resumo legivel e inspeccao JSON em inventories/orderInventories confirmados e reset de quantidade/valor ao adicionar item publicado em 1fab550.
 - [x] Automacao de verificacao de builds (scripts/verify-targets.ps1), snapshot de estado (scripts/status-snapshot.ps1) e handoff (f551d30) publicadas em develop.
 - [x] Bloco consolidado em develop: UTF-8 em RequestValidation.cs (9242c03), validacao de descricao de OS na Web (9b821d9) e handoff em 54cc234.
+- [x] Bloco funcional consolidado em develop: reset de item no Mobile (1fab550), JSON/UTC no Agente (3716238) e resumo/inspecao de inventario na OS da Web (b82b439).

@@ -289,3 +289,12 @@ etoinfo_test.
   - Confirmada presenca de resumo e alternancia de inspecao JSON em orderInventories/inventories no Mobile.
   - Consolidacao documental anterior em c05a038 e d671424.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-1FAB550 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-B82B439 -->
+## Atualizacao de Estado - 2026-12-11 11:36:31 -03:00
+- Branch / Commit base: develop @ b82b439 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Resumo de inventario e alternancia Ocultar/Inspecionar JSON no painel de OS da Web em apps/web/src/App.tsx (commit b82b439).
+  - Tratamento explicito de JsonException no parse de inventario e normalizacao UTC de collectedAtUtc no Agente (commit 3716238).
+  - Reset de quantidade ("1") e valor unitario ("0") apos adicionar item na OS no Mobile (commit 1fab550).
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-B82B439 -->
