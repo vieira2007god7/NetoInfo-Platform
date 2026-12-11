@@ -352,3 +352,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] API (services/api/NetoInfo.Api/Endpoints/ApiEndpoints.cs): normalizacao de strings UTF-8 de erro nos endpoints de OS e inventario publicada em 2b24ed4.
 - [x] Mobile (apps/mobile/App.tsx): validacao previa da sintaxe JSON antes de enviar inventario publicada em c90a28f.
 - [x] Web (apps/web/src/App.tsx): formatacao indentada de JSON valido no painel de inspecao de inventario publicada em cc6630f.
+- [x] API unit tests (tests/NetoInfo.Api.UnitTests/RequestValidationTests.cs): teste para equipmentId vazio em HardwareInventory validado (50/50) e publicado em 98db136.

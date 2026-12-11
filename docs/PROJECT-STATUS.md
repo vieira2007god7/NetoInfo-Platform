@@ -339,3 +339,11 @@ etoinfo_test.
   - Formatacao indentada de JSON valido no painel de inspecao de inventario da Web em apps/web/src/App.tsx (commit cc6630f).
   - Consolidacao documental anterior em f612653 e 5963714.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-CC6630F -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-98DB136 -->
+## Atualizacao de Estado - 2026-12-11 12:06:37 -03:00
+- Branch / Commit base: develop @ 98db136 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Teste unitario para equipmentId vazio na validacao de HardwareInventory em tests/NetoInfo.Api.UnitTests/RequestValidationTests.cs (commit 98db136; 50/50 testes unitarios aprovados).
+  - Consolidacao documental anterior em ddad5ad e 4a07a7c.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-98DB136 -->
