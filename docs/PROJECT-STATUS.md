@@ -347,3 +347,11 @@ etoinfo_test.
   - Teste unitario para equipmentId vazio na validacao de HardwareInventory em tests/NetoInfo.Api.UnitTests/RequestValidationTests.cs (commit 98db136; 50/50 testes unitarios aprovados).
   - Consolidacao documental anterior em ddad5ad e 4a07a7c.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-98DB136 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-232EA32 -->
+## Atualizacao de Estado - 2026-12-11 12:10:49 -03:00
+- Branch / Commit base: develop @ 232ea32 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Teste unitario para JSON fora de objeto/array na validacao de HardwareInventory em tests/NetoInfo.Api.UnitTests/RequestValidationTests.cs (commit 232ea32; 51/51 testes unitarios aprovados).
+  - Consolidacao documental anterior em 1dfd59f e 5d5a1d1.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-232EA32 -->
