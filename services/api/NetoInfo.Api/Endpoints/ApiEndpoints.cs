@@ -114,7 +114,8 @@ public static class ApiEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             var item = new Equipment { Category = r.Category.Trim(), Manufacturer = WorkOrderRules.Clean(r.Manufacturer),
                 Model = WorkOrderRules.Clean(r.Model), SerialNumber = WorkOrderRules.Clean(r.SerialNumber), AssetTag = WorkOrderRules.Clean(r.AssetTag),
-                Description = WorkOrderRules.Clean(r.Description), Notes = WorkOrderRules.Clean(r.Notes) };
+                Description = WorkOrderRules.Clean(r.Description), Notes = WorkOrderRules.Clean(r.Notes),
+                IsActive = r.IsActive ?? true };
             db.Equipment.Add(item); await db.SaveChangesAsync();
             return Results.Created($"/api/v1/equipment/{item.Id}", item);
         });
@@ -127,7 +128,9 @@ public static class ApiEndpoints
             item.Category = r.Category.Trim(); item.Manufacturer = WorkOrderRules.Clean(r.Manufacturer);
             item.Model = WorkOrderRules.Clean(r.Model); item.SerialNumber = WorkOrderRules.Clean(r.SerialNumber);
             item.AssetTag = WorkOrderRules.Clean(r.AssetTag); item.Description = WorkOrderRules.Clean(r.Description);
-            item.Notes = WorkOrderRules.Clean(r.Notes); item.UpdatedAtUtc = DateTime.UtcNow;
+            item.Notes = WorkOrderRules.Clean(r.Notes);
+            if (r.IsActive.HasValue) item.IsActive = r.IsActive.Value;
+            item.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(); return Results.Ok(item);
         });
         equipment.MapDelete("/{id:guid}", async (Guid id, AppDbContext db) =>

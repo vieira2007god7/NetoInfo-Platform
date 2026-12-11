@@ -1,4 +1,4 @@
-﻿export type WorkOrderStatus =
+export type WorkOrderStatus =
   | "Open"
   | "AwaitingApproval"
   | "InProgress"
@@ -58,6 +58,7 @@ export interface EquipmentPayload {
   assetTag: string | null;
   description: string | null;
   notes: string | null;
+  isActive?: boolean;
 }
 
 export interface WorkOrderItemDto {

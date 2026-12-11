@@ -171,8 +171,22 @@ export const netoinfoApi = {
     });
   },
 
-  deactivateEquipment(id: string): Promise<void> {
-    return apiRequest<void>(`/api/v1/equipment/${id}`, { method: "DELETE" });
+  async deactivateEquipment(id: string): Promise<void> {
+    const encodedId = encodeURIComponent(id);
+    const current = await apiRequest<EquipmentDto>(`/api/v1/equipment/${encodedId}`);
+    await apiRequest<EquipmentDto>(`/api/v1/equipment/${encodedId}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        category: current.category,
+        manufacturer: current.manufacturer,
+        model: current.model,
+        serialNumber: current.serialNumber,
+        assetTag: current.assetTag,
+        description: current.description,
+        notes: current.notes,
+        isActive: false
+      })
+    });
   },
 
   listWorkOrders(): Promise<WorkOrderDto[]> {
