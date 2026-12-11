@@ -315,3 +315,11 @@ etoinfo_test.
   - Validacao pre-envio de clientId e campos de item na Web em apps/web/src/App.tsx (commit afc37e0).
   - Consolidacao documental anterior em fdab48c e ad1dbbd.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-51EF65F -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-2B24ED4 -->
+## Atualizacao de Estado - 2026-12-11 11:52:06 -03:00
+- Branch / Commit base: develop @ 2b24ed4 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Normalizacao de strings UTF-8 de erro nos endpoints de OS e inventario da API em services/api/NetoInfo.Api/Endpoints/ApiEndpoints.cs (commit 2b24ed4).
+  - Consolidacao documental anterior em 082a2c3 e a583bde.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-2B24ED4 -->
