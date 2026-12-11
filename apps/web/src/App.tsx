@@ -423,6 +423,11 @@ export default function App() {
   const handleCreateWorkOrder = async (e: FormEvent) => {
     e.preventDefault();
     clearFeedback();
+    const problemClean = woProblem.trim();
+    if (!problemClean) {
+      setErrorMsg("Informe a descricao do problema para abrir a ordem de servico.");
+      return;
+    }
     try {
       const created = await netoinfoApi.createWorkOrder({
         clientId: woClientId,
@@ -430,7 +435,7 @@ export default function App() {
         intakeContactName: cleanOrNull(woIntakeName),
         intakeContactPhone: cleanOrNull(woIntakePhone),
         intakeContactRelationship: cleanOrNull(woIntakeRel),
-        problemDescription: woProblem.trim(),
+        problemDescription: problemClean,
         initialAssessment: cleanOrNull(woAssessment),
         internalNotes: cleanOrNull(woNotes)
       });
