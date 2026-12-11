@@ -298,3 +298,11 @@ etoinfo_test.
   - Tratamento explicito de JsonException no parse de inventario e normalizacao UTC de collectedAtUtc no Agente (commit 3716238).
   - Reset de quantidade ("1") e valor unitario ("0") apos adicionar item na OS no Mobile (commit 1fab550).
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-B82B439 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-AFC37E0 -->
+## Atualizacao de Estado - 2026-12-11 11:44:41 -03:00
+- Branch / Commit base: develop @ afc37e0 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Validacao pre-envio de clientId e campos de item (descricao, quantidade, valor unitario e desconto) na Web em apps/web/src/App.tsx (commit afc37e0).
+  - Consolidacao documental anterior em 92a4801 e 0494f89.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-AFC37E0 -->
