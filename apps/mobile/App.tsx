@@ -452,6 +452,8 @@ export default function App() {
       }
 
       setItemDescription("");
+      setItemQuantity("1");
+      setItemUnitPrice("0");
       await handleSelectWorkOrder(selectedOrder.id);
       await loadOrdersList(base);
       setStatusMsg("Item adicionado a Ordem de Servico.");
