@@ -306,3 +306,12 @@ etoinfo_test.
   - Validacao pre-envio de clientId e campos de item (descricao, quantidade, valor unitario e desconto) na Web em apps/web/src/App.tsx (commit afc37e0).
   - Consolidacao documental anterior em 92a4801 e 0494f89.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-AFC37E0 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-51EF65F -->
+## Atualizacao de Estado - 2026-12-11 11:48:18 -03:00
+- Branch / Commit base: develop @ 51ef65f sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Guarda de saida vazia e JsonException nos comandos inventory e summary do Agente Windows (commit 51ef65f).
+  - Validacao pre-envio de clientId e campos de item na Web em apps/web/src/App.tsx (commit afc37e0).
+  - Consolidacao documental anterior em fdab48c e ad1dbbd.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-51EF65F -->

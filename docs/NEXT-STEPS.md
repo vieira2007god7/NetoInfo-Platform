@@ -348,3 +348,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Bloco consolidado em develop: UTF-8 em RequestValidation.cs (9242c03), validacao de descricao de OS na Web (9b821d9) e handoff em 54cc234.
 - [x] Bloco funcional consolidado em develop: reset de item no Mobile (1fab550), JSON/UTC no Agente (3716238) e resumo/inspecao de inventario na OS da Web (b82b439).
 - [x] Web (apps/web/src/App.tsx): validacao pre-envio de clientId na abertura de OS e de campos de item (descricao, quantidade, valor unitario e desconto) publicada em afc37e0.
+- [x] Bloco consolidado em develop: validacao pre-envio na Web (afc37e0) e guarda de saida vazia/JSON invalido em inventory e summary no Agente (51ef65f).
