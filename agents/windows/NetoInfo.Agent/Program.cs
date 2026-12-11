@@ -87,16 +87,32 @@ catch (Exception ex)
     return 1;
 }
 
-if (command == "inventory")
+if (command == "inventory" || command == "summary")
 {
-    using var document = JsonDocument.Parse(stdout);
-    Console.WriteLine(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }));
-    return 0;
-}
+    if (string.IsNullOrWhiteSpace(stdout))
+    {
+        Console.Error.WriteLine("Coleta de inventario retornou saida vazia.");
+        return 1;
+    }
 
-if (command == "summary")
-{
-    using var document = JsonDocument.Parse(stdout);
+    JsonDocument document;
+    try
+    {
+        document = JsonDocument.Parse(stdout);
+    }
+    catch (JsonException ex)
+    {
+        Console.Error.WriteLine($"JSON de inventario invalido: {ex.Message}");
+        return 1;
+    }
+
+    using var _document = document;
+    if (command == "inventory")
+    {
+        Console.WriteLine(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }));
+        return 0;
+    }
+
     var root = document.RootElement;
     var osCaption = root.TryGetProperty("operatingSystem", out var osEl) && osEl.ValueKind == JsonValueKind.Object && osEl.TryGetProperty("Caption", out var capEl) ? capEl.GetString() : "-";
     var cpuName = root.TryGetProperty("processor", out var cpuEl) && cpuEl.ValueKind == JsonValueKind.Object && cpuEl.TryGetProperty("Name", out var nameEl) ? nameEl.GetString()?.Trim() : "-";
