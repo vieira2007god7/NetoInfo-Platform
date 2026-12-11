@@ -110,6 +110,7 @@ export default function App() {
   const [includeInactiveEquipment, setIncludeInactiveEquipment] = useState(false);
   const [equipmentSearch, setEquipmentSearch] = useState("");
   const [editingEquipmentId, setEditingEquipmentId] = useState<string | null>(null);
+  const [eqIsActive, setEqIsActive] = useState(true);
   const [eqCategory, setEqCategory] = useState("");
   const [eqManufacturer, setEqManufacturer] = useState("");
   const [eqModel, setEqModel] = useState("");
@@ -349,6 +350,7 @@ export default function App() {
 
   const resetEquipmentForm = () => {
     setEditingEquipmentId(null);
+    setEqIsActive(true);
     setEqCategory("");
     setEqManufacturer("");
     setEqModel("");
@@ -369,7 +371,8 @@ export default function App() {
         serialNumber: cleanOrNull(eqSerial),
         assetTag: cleanOrNull(eqAssetTag),
         description: cleanOrNull(eqDescription),
-        notes: cleanOrNull(eqNotes)
+        notes: cleanOrNull(eqNotes),
+        isActive: editingEquipmentId ? eqIsActive : true
       };
       if (editingEquipmentId) {
         await netoinfoApi.updateEquipment(editingEquipmentId, payload);
@@ -388,6 +391,7 @@ export default function App() {
   const startEditEquipment = (eq: EquipmentDto) => {
     clearFeedback();
     setEditingEquipmentId(eq.id);
+    setEqIsActive(Boolean(eq.isActive));
     setEqCategory(eq.category);
     setEqManufacturer(eq.manufacturer ?? "");
     setEqModel(eq.model ?? "");
@@ -762,7 +766,15 @@ export default function App() {
                         onChange={(e) => setWoNotes(e.target.value)}
                       />
                     </label>
-                    <div className="form-actions span-2">
+                    <label className="checkbox-inline span-2">
+                    <input
+                      type="checkbox"
+                      checked={eqIsActive}
+                      onChange={(e) => setEqIsActive(e.target.checked)}
+                    />
+                    Equipamento ativo
+                  </label>
+                  <div className="form-actions span-2">
                       <button type="submit" className="primary-btn" disabled={!woClientId}>
                         Abrir Ordem de Servico
                       </button>
@@ -939,7 +951,15 @@ export default function App() {
                               }
                             />
                           </label>
-                          <div className="form-actions span-2">
+                          <label className="checkbox-inline span-2">
+                    <input
+                      type="checkbox"
+                      checked={eqIsActive}
+                      onChange={(e) => setEqIsActive(e.target.checked)}
+                    />
+                    Equipamento ativo
+                  </label>
+                  <div className="form-actions span-2">
                             <button type="submit" className="primary-btn">
                               Aplicar Transicao de Status
                             </button>
@@ -1271,6 +1291,14 @@ export default function App() {
                       onChange={(e) => setClientNotes(e.target.value)}
                     />
                   </label>
+                  <label className="checkbox-inline span-2">
+                    <input
+                      type="checkbox"
+                      checked={eqIsActive}
+                      onChange={(e) => setEqIsActive(e.target.checked)}
+                    />
+                    Equipamento ativo
+                  </label>
                   <div className="form-actions span-2">
                     <button type="submit" className="primary-btn">
                       {editingClientId ? "Salvar Alteracoes" : "Salvar Cliente"}
@@ -1403,6 +1431,14 @@ export default function App() {
                       value={eqNotes}
                       onChange={(e) => setEqNotes(e.target.value)}
                     />
+                  </label>
+                  <label className="checkbox-inline span-2">
+                    <input
+                      type="checkbox"
+                      checked={eqIsActive}
+                      onChange={(e) => setEqIsActive(e.target.checked)}
+                    />
+                    Equipamento ativo
                   </label>
                   <div className="form-actions span-2">
                     <button type="submit" className="primary-btn">
