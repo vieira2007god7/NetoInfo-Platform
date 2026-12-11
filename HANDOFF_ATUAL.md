@@ -1,13 +1,14 @@
 ### HANDOFF DE RETOMADA - NETOINFO PLATAFORMA
-- **Atualizado em:** 2026-12-11 11:44:41 -03:00
+- **Atualizado em:** 2026-12-11 11:48:18 -03:00
 - **Repositorio:** C:\NetoInfo_Plataforma_Fundacao_v0.1.0\NetoInfo_Plataforma
-- **Remoto / Branch / Commit:** origin/develop -> develop @ fdab48c (fdab48c0f4953d054f53be0e37b2bbcbd2e4ab40)
+- **Remoto / Branch / Commit:** origin/develop -> develop @ a583bde (a583bde897e7356d6f410374240cb2bd5849abd6)
 - **Banco de producao:** netoinfo (PROIBIDO alterar/testar destrutivamente; PROD_DB_TOUCHED=False)
 - **Banco de testes isolado:** netoinfo_test (PostgreSQL 17.12 local; SHA-256 dump validado: D76B66D6E3836306E2F3D05BD4F91D998E1C553B3996693EF8996310F1E3B146)
 - **Ultimos avancos registrados:**
-  - Consolidacao documental do bloco em docs/PROJECT-STATUS.md e docs/NEXT-STEPS.md (commit fdab48c).
+  - Consolidacao documental do bloco em docs/PROJECT-STATUS.md e docs/NEXT-STEPS.md (commit a583bde).
+  - Guarda de saida vazia e JsonException em inventory e summary no Agente Windows (commit 51ef65f).
   - Validacao pre-envio de clientId e campos de item na Web (commit afc37e0).
-  - Consolidacao documental anterior em 0494f89 e 92a4801.
+  - Consolidacao documental anterior em ad1dbbd e fdab48c.
 - **Credenciais de teste:** via DPAPI em %LOCALAPPDATA%\NetoInfo (usuario netoinfo_test_app), carregadas apenas em memoria via NETOINFO_TEST_CONNECTION; nunca expor segredos no repositorio.
 - **Escopo estrito:** apenas o monorepo NetoInfo_Plataforma (API .NET 10, Web React/Vite, Mobile Expo, Agent C#/.NET 10, docs e testes).
 
@@ -15,4 +16,4 @@
 1. Garantir branch develop limpa e sincronizada (git status -s, git checkout develop, git pull origin develop).
 2. Ler HANDOFF_ATUAL.md, docs/PROJECT-STATUS.md e docs/NEXT-STEPS.md.
 3. Se for rodar testes com banco, carregar a senha DPAPI de netoinfo_test_app em memoria e definir NETOINFO_TEST_CONNECTION apontando exclusivamente para Database=netoinfo_test.
-4. Continuar a partir do commit fdab48c na branch develop.
+4. Continuar a partir do commit a583bde na branch develop.
