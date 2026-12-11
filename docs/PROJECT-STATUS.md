@@ -280,3 +280,12 @@ etoinfo_test.
   - Validacao de descricao obrigatoria na abertura de OS em apps/web/src/App.tsx (commit 9b821d9).
   - Handoff sincronizado na branch develop (commit 54cc234) e builds direcionados validados.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-54CC234 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-1FAB550 -->
+## Atualizacao de Estado - 2026-12-11 11:30:18 -03:00
+- Branch / Commit base: develop @ 1fab550 sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Reset de quantidade ("1") e valor unitario ("0") apos adicionar item na OS em apps/mobile/App.tsx (commit 1fab550).
+  - Confirmada presenca de resumo e alternancia de inspecao JSON em orderInventories/inventories no Mobile.
+  - Consolidacao documental anterior em c05a038 e d671424.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-1FAB550 -->

@@ -343,6 +343,6 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Pipeline verify-all.ps1 (5/5) e ci-develop.yml validados em develop (1ffa6f4) com 49/49 testes unitários e banco netoinfo preservado; proxima frente: auditoria funcional de Work Orders/Equipment (Web/Mobile) e diagnosticos/homologacao do NetoInfo.Agent.
 - [x] NetoInfo.Agent (agents/windows/NetoInfo.Agent/Program.cs): guarda de payload JSON vazio/invalido antes do parse no sync validada em Release.
 - [x] Mobile (apps/mobile/App.tsx): acao 'JSON exemplo' adicionada ao inventario de hardware e validada via tsc --noEmit.
-- [ ] Proxima sessao (mobile/web): adicionar resumo legivel e inspeccao rapida dos itens listados em inventories/orderInventories.
+- [x] Mobile (apps/mobile/App.tsx): resumo legivel e inspeccao JSON em inventories/orderInventories confirmados e reset de quantidade/valor ao adicionar item publicado em 1fab550.
 - [x] Automacao de verificacao de builds (scripts/verify-targets.ps1), snapshot de estado (scripts/status-snapshot.ps1) e handoff (f551d30) publicadas em develop.
 - [x] Bloco consolidado em develop: UTF-8 em RequestValidation.cs (9242c03), validacao de descricao de OS na Web (9b821d9) e handoff em 54cc234.
