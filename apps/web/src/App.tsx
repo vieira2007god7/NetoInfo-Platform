@@ -984,33 +984,43 @@ export default function App() {
                               </tr>
                             </thead>
                             <tbody>
-                              {selectedOrderInventories.map((inv) => (
-                                <tr key={inv.id}>
-                                  <td className="mono">{inv.hostName}</td>
-                                  <td>{formatDate(inv.collectedAtUtc)}</td>
-                                  <td className="mono">{inv.equipmentId.slice(0, 8)}...</td>
-                                  <td>
-                                    <button
-                                      type="button"
-                                      className="ghost-btn"
-                                      onClick={async () => {
-                                        try {
-                                          const fullInv = await netoinfoApi.getInventory(inv.id);
-                                          setSelectedInventoryDetail(fullInv);
-                                        } catch (err) {
-                                          setErrorMsg(
-                                            err instanceof Error
-                                              ? err.message
-                                              : "Falha ao carregar detalhe do inventario."
-                                          );
-                                        }
-                                      }}
-                                    >
-                                      Inspecionar JSON
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
+                              {selectedOrderInventories.map((inv) => {
+                                const isInspecting = selectedInventoryDetail?.id === inv.id;
+                                return (
+                                  <tr key={inv.id}>
+                                    <td className="mono">{inv.hostName}</td>
+                                    <td>{formatDate(inv.collectedAtUtc)}</td>
+                                    <td>
+                                      <strong>{summarizeInventoryJson(inv.inventoryJson)}</strong>
+                                      <div className="muted mono">{inv.equipmentId.slice(0, 8)}...</div>
+                                    </td>
+                                    <td>
+                                      <button
+                                        type="button"
+                                        className="ghost-btn"
+                                        onClick={async () => {
+                                          if (isInspecting) {
+                                            setSelectedInventoryDetail(null);
+                                            return;
+                                          }
+                                          try {
+                                            const fullInv = await netoinfoApi.getInventory(inv.id);
+                                            setSelectedInventoryDetail(fullInv);
+                                          } catch (err) {
+                                            setErrorMsg(
+                                              err instanceof Error
+                                                ? err.message
+                                                : "Falha ao carregar detalhe do inventario."
+                                            );
+                                          }
+                                        }}
+                                      >
+                                        {isInspecting ? "Ocultar JSON" : "Inspecionar JSON"}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
                             </tbody>
                           </table>
                         </div>
