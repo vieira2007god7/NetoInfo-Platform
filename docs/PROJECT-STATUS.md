@@ -253,3 +253,13 @@ etoinfo_test.
 - **2026-12-09 14:22:02 -03:00** ($branchName @ $headCommit): Removido servico de container postgres em ci-develop.yml para compatibilidade com uns-on: windows-latest e mantidos testes unitarios da API, Agent Release, Web build e Mobile 	sc --noEmit. PROD_DB_TOUCHED=False.
 - **2026-12-09 14:24:06 -03:00** ($branchName @ $headCommit): Comando summary adicionado em gents/windows/NetoInfo.Agent/Program.cs para resumo rapido de host, SO, CPU e discos a partir do inventario local, com build Release aprovado. PROD_DB_TOUCHED=False.
 - **2026-12-09 14:28:05 -03:00** ($branchName @ $headCommit): Validacao de motivo obrigatorio ao cancelar OS (Cancelled) adicionada em pps/web/src/App.tsx (padrao e transicao rapida) com build de producao aprovado. PROD_DB_TOUCHED=False.
+<!-- BEGIN NETOINFO-PROGRESS-20261211 -->
+## Atualizacao de Estado - 2026-12-11 09:55:49 -03:00
+- Branch / Commit: develop @ 95954d4 (95954d439388cdb3f57ec3f31df2fcb28fbe5c4d) sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas nesta sequencia:
+  - Paridade de inativacao e alternancia de status ativo (eqIsActive / isActive) em equipamentos na API e na Web (bb6e0d0, 28f2acf).
+  - Paridade de status ativo (isActive / clientIsActive) em clientes na API e na Web (84d9e3c).
+  - Resumo enriquecido de inventario (Disco/IP/Host) e alternancia de inspecao JSON no Mobile e na Web (68b8c26).
+  - Handoff atualizado em HANDOFF_ATUAL.md e publicado em origin/develop (95954d4).
+<!-- END NETOINFO-PROGRESS-20261211 -->
