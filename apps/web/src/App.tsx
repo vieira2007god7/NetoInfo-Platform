@@ -76,6 +76,14 @@ function summarizeInventoryJson(rawJson: string): string {
   }
 }
 
+function formatInventoryJsonPretty(rawJson: string): string {
+  try {
+    return JSON.stringify(JSON.parse(rawJson), null, 2);
+  } catch {
+    return rawJson;
+  }
+}
+
 function formatDate(iso: string | null): string {
   if (!iso) return "-";
   const d = new Date(iso);
@@ -1066,7 +1074,7 @@ export default function App() {
                             Coletado em: {formatDate(selectedInventoryDetail.collectedAtUtc)} · ID: {" "}
                             <span className="mono">{selectedInventoryDetail.id}</span>
                           </p>
-                          <pre className="code-block">{selectedInventoryDetail.inventoryJson}</pre>
+                          <pre className="code-block">{formatInventoryJsonPretty(selectedInventoryDetail.inventoryJson)}</pre>
                         </div>
                       )}
                     </article>
