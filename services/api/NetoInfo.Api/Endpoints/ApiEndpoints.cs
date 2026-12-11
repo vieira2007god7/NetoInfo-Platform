@@ -178,7 +178,7 @@ public static class ApiEndpoints
             order.StatusHistory.Add(new WorkOrderStatusHistory { PreviousStatus = null,
                 NewStatus = WorkOrderStatus.Open, ChangedAtUtc = now,
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
-                Reason = "Abertura da ordem de serviÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o." });
+                Reason = "Abertura da ordem de servi\u00e7o." });
             db.WorkOrders.Add(order); await db.SaveChangesAsync();
             return Results.Created($"/api/v1/work-orders/{order.Id}", order);
         });
@@ -187,7 +187,7 @@ public static class ApiEndpoints
             var order = await db.WorkOrders.Include(x => x.Items).AsSplitQuery().FirstOrDefaultAsync(x => x.Id == id);
             if (order is null) return Results.NotFound();
             if (order.Status is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled)
-                return Results.Conflict(new { error = "NÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© permitido alterar itens de uma OS terminal." });
+                return Results.Conflict(new { error = "N\u00e3o \u00e9 permitido alterar itens de uma OS terminal." });
             if (!WorkOrderRules.TryCalculateItemTotal(
                 r.ItemType, r.Description, r.Quantity, r.UnitPrice, r.Discount,
                 out var total, out var error))
@@ -205,9 +205,9 @@ public static class ApiEndpoints
             if (order is null) return Results.NotFound();
             var errors = RequestValidation.Status(r);
             if (errors.Count > 0) return Results.ValidationProblem(errors);
-            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra operaÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o. Atualize os dados.", currentVersion = order.Version });
+            if (order.Version != r.ExpectedVersion) return Results.Conflict(new { error = "A OS foi alterada por outra opera\u00e7\u00e3o. Atualize os dados.", currentVersion = order.Version });
             if (!WorkOrderRules.CanTransition(order.Status, r.NewStatus))
-                return Results.Conflict(new { error = $"TransiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â£o invÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡lida: {order.Status} ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ {r.NewStatus}." });
+                return Results.Conflict(new { error = $"Transi\u00e7\u00e3o inv\u00e1lida: {order.Status} -> {r.NewStatus}." });
             var previous = order.Status; var now = DateTime.UtcNow;
             order.Status = r.NewStatus; order.UpdatedAtUtc = now; order.Version = Guid.NewGuid();
             if (r.NewStatus is WorkOrderStatus.Completed or WorkOrderStatus.Cancelled) order.ClosedAtUtc = now;
