@@ -67,6 +67,9 @@ function summarizeInventoryJson(rawJson: string): string {
     if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
     if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
     if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
+    if (typeof parsed.storageGb === "number") parts.push(`Disco: ${parsed.storageGb} GB`);
+    if (typeof parsed.diskGb === "number") parts.push(`Disco: ${parsed.diskGb} GB`);
+    if (typeof parsed.ipAddress === "string" && parsed.ipAddress.trim()) parts.push(`IP: ${parsed.ipAddress.trim()}`);
     return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
   } catch {
     return "JSON bruto";
@@ -1178,18 +1181,27 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody>
-                        {selectedOrderInventories.map((inv) => (
-                          <tr key={inv.id}>
-                            <td>{formatDate(inv.collectedAtUtc)}</td>
-                            <td>{inv.hostName}</td>
-                            <td>
-                              <strong>{summarizeInventoryJson(inv.inventoryJson)}</strong>
-                              <pre style={{ margin: "4px 0 0", maxWidth: "420px", overflowX: "auto", fontSize: "0.78rem" }}>
-                                {inv.inventoryJson}
-                              </pre>
-                            </td>
-                          </tr>
-                        ))}
+                        {selectedOrderInventories.map((inv) => {
+                          const isInspecting = selectedInventoryDetail?.id === inv.id;
+                          return (
+                            <tr key={inv.id}>
+                              <td>{formatDate(inv.collectedAtUtc)}</td>
+                              <td>{inv.hostName}</td>
+                              <td>
+                                <strong>{summarizeInventoryJson(inv.inventoryJson)}</strong>
+                                <div className="row-actions top-gap">
+                                  <button
+                                    type="button"
+                                    className="btn-secondary"
+                                    onClick={() => setSelectedInventoryDetail(isInspecting ? null : inv)}
+                                  >
+                                    {isInspecting ? "Ocultar JSON" : "Inspecionar JSON"}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

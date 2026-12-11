@@ -69,15 +69,27 @@ const cards = [
   ["04", "Catalogo", "Produtos e equipamentos disponiveis."]
 ] as const;
 
+function formatInventoryPretty(rawJson: string): string {
+  try {
+    return JSON.stringify(JSON.parse(rawJson), null, 2);
+  } catch {
+    return rawJson;
+  }
+}
+
 function summarizeMobileInventoryJson(rawJson: string): string {
   try {
     const parsed = JSON.parse(rawJson) as Record<string, unknown>;
     const parts: string[] = [];
+    if (typeof parsed.hostName === "string" && parsed.hostName.trim()) parts.push(`Host: ${parsed.hostName.trim()}`);
     if (typeof parsed.os === "string" && parsed.os.trim()) parts.push(`OS: ${parsed.os.trim()}`);
     if (typeof parsed.operatingSystem === "string" && parsed.operatingSystem.trim()) parts.push(`SO: ${parsed.operatingSystem.trim()}`);
     if (typeof parsed.cpu === "string" && parsed.cpu.trim()) parts.push(`CPU: ${parsed.cpu.trim()}`);
     if (typeof parsed.processor === "string" && parsed.processor.trim()) parts.push(`CPU: ${parsed.processor.trim()}`);
     if (typeof parsed.ramGb === "number") parts.push(`RAM: ${parsed.ramGb} GB`);
+    if (typeof parsed.storageGb === "number") parts.push(`Disco: ${parsed.storageGb} GB`);
+    if (typeof parsed.diskGb === "number") parts.push(`Disco: ${parsed.diskGb} GB`);
+    if (typeof parsed.ipAddress === "string" && parsed.ipAddress.trim()) parts.push(`IP: ${parsed.ipAddress.trim()}`);
     return parts.length > 0 ? parts.join(" · ") : "Inventario JSON";
   } catch {
     return "JSON bruto";
@@ -1010,7 +1022,7 @@ export default function App() {
                       <Text style={s.miniBtnText}>{isOpen ? "Ocultar JSON" : "Inspecionar"}</Text>
                     </Pressable>
                   </View>
-                  {isOpen ? <Text style={s.listMeta}>{inv.inventoryJson}</Text> : null}
+                  {isOpen ? <Text style={s.listMeta}>{formatInventoryPretty(inv.inventoryJson)}</Text> : null}
                 </View>
               );
             })}
@@ -1030,7 +1042,7 @@ export default function App() {
                       <Text style={s.miniBtnText}>{isOpen ? "Ocultar JSON" : "Inspecionar"}</Text>
                     </Pressable>
                   </View>
-                  {isOpen ? <Text style={s.listMeta}>{inv.inventoryJson}</Text> : null}
+                  {isOpen ? <Text style={s.listMeta}>{formatInventoryPretty(inv.inventoryJson)}</Text> : null}
                 </View>
               );
             })}
