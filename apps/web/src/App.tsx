@@ -423,6 +423,11 @@ export default function App() {
   const handleCreateWorkOrder = async (e: FormEvent) => {
     e.preventDefault();
     clearFeedback();
+    const clientIdClean = woClientId.trim();
+    if (!clientIdClean) {
+      setErrorMsg("Selecione um cliente para abrir a ordem de servico.");
+      return;
+    }
     const problemClean = woProblem.trim();
     if (!problemClean) {
       setErrorMsg("Informe a descricao do problema para abrir a ordem de servico.");
@@ -430,7 +435,7 @@ export default function App() {
     }
     try {
       const created = await netoinfoApi.createWorkOrder({
-        clientId: woClientId,
+        clientId: clientIdClean,
         equipmentId: woEquipmentId ? woEquipmentId : null,
         intakeContactName: cleanOrNull(woIntakeName),
         intakeContactPhone: cleanOrNull(woIntakePhone),
@@ -466,13 +471,33 @@ export default function App() {
     e.preventDefault();
     if (!selectedOrderDetail) return;
     clearFeedback();
+    const descClean = itemDesc.trim();
+    if (!descClean) {
+      setErrorMsg("Informe a descricao do item.");
+      return;
+    }
+    const qty = Number(itemQty);
+    const unitPrice = Number(itemUnitPrice);
+    const discount = Number(itemDiscount);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setErrorMsg("Quantidade invalida para o item.");
+      return;
+    }
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      setErrorMsg("Valor unitario invalido para o item.");
+      return;
+    }
+    if (!Number.isFinite(discount) || discount < 0) {
+      setErrorMsg("Desconto invalido para o item.");
+      return;
+    }
     try {
       await netoinfoApi.addWorkOrderItem(selectedOrderDetail.id, {
         itemType,
-        description: itemDesc.trim(),
-        quantity: Number(itemQty),
-        unitPrice: Number(itemUnitPrice),
-        discount: Number(itemDiscount)
+        description: descClean,
+        quantity: qty,
+        unitPrice,
+        discount
       });
       setItemDesc("");
       setItemQty("1");
