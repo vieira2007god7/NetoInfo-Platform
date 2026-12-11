@@ -323,3 +323,11 @@ etoinfo_test.
   - Normalizacao de strings UTF-8 de erro nos endpoints de OS e inventario da API em services/api/NetoInfo.Api/Endpoints/ApiEndpoints.cs (commit 2b24ed4).
   - Consolidacao documental anterior em 082a2c3 e a583bde.
 <!-- END NETOINFO-PROGRESS-20261211-BATCH-2B24ED4 -->
+<!-- BEGIN NETOINFO-PROGRESS-20261211-BATCH-C90A28F -->
+## Atualizacao de Estado - 2026-12-11 11:55:40 -03:00
+- Branch / Commit base: develop @ c90a28f sincronizada com origin/develop.
+- Banco de dados: netoinfo 100% intacto (PROD_DB_TOUCHED=False); testes isolados em netoinfo_test.
+- Entregas consolidadas no bloco:
+  - Validacao previa da sintaxe JSON antes de enviar inventario no Mobile em apps/mobile/App.tsx (commit c90a28f).
+  - Consolidacao documental anterior em b04e104 e 7369f16.
+<!-- END NETOINFO-PROGRESS-20261211-BATCH-C90A28F -->

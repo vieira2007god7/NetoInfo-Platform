@@ -350,3 +350,4 @@ Este checkpoint prevalece sobre prioridades antigas deste documento que jÃƒÆ�
 - [x] Web (apps/web/src/App.tsx): validacao pre-envio de clientId na abertura de OS e de campos de item (descricao, quantidade, valor unitario e desconto) publicada em afc37e0.
 - [x] Bloco consolidado em develop: validacao pre-envio na Web (afc37e0) e guarda de saida vazia/JSON invalido em inventory e summary no Agente (51ef65f).
 - [x] API (services/api/NetoInfo.Api/Endpoints/ApiEndpoints.cs): normalizacao de strings UTF-8 de erro nos endpoints de OS e inventario publicada em 2b24ed4.
+- [x] Mobile (apps/mobile/App.tsx): validacao previa da sintaxe JSON antes de enviar inventario publicada em c90a28f.
