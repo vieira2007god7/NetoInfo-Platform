@@ -98,6 +98,7 @@ export default function App() {
   const [clients, setClients] = useState<ClientDto[]>([]);
   const [includeInactiveClients, setIncludeInactiveClients] = useState(false);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [clientIsActive, setClientIsActive] = useState(true);
   const [clientName, setClientName] = useState("");
   const [clientDocType, setClientDocType] = useState("");
   const [clientDocNumber, setClientDocNumber] = useState("");
@@ -291,6 +292,7 @@ export default function App() {
 
   const resetClientForm = () => {
     setEditingClientId(null);
+    setClientIsActive(true);
     setClientName("");
     setClientDocType("");
     setClientDocNumber("");
@@ -309,7 +311,8 @@ export default function App() {
         documentNumber: cleanOrNull(clientDocNumber),
         email: cleanOrNull(clientEmail),
         phone: cleanOrNull(clientPhone),
-        notes: cleanOrNull(clientNotes)
+        notes: cleanOrNull(clientNotes),
+        isActive: editingClientId ? clientIsActive : true
       };
       if (editingClientId) {
         await netoinfoApi.updateClient(editingClientId, payload);
@@ -328,6 +331,7 @@ export default function App() {
   const startEditClient = (c: ClientDto) => {
     clearFeedback();
     setEditingClientId(c.id);
+    setClientIsActive(Boolean(c.isActive));
     setClientName(c.name);
     setClientDocType(c.documentType ?? "");
     setClientDocNumber(c.documentNumber ?? "");
@@ -1274,6 +1278,14 @@ export default function App() {
                       value={clientNotes}
                       onChange={(e) => setClientNotes(e.target.value)}
                     />
+                  </label>
+                  <label className="checkbox-inline span-2">
+                    <input
+                      type="checkbox"
+                      checked={clientIsActive}
+                      onChange={(e) => setClientIsActive(e.target.checked)}
+                    />
+                    Cliente ativo
                   </label>
                   <div className="form-actions span-2">
                     <button type="submit" className="primary-btn">

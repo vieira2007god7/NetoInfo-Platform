@@ -69,7 +69,8 @@ public static class ApiEndpoints
                 return Results.Conflict(new { error = "Documento jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ cadastrado." });
             var item = new Client { Name = r.Name.Trim(), DocumentType = WorkOrderRules.Clean(r.DocumentType),
                 DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber), DocumentNumberNormalized = normalizedDocument, Email = WorkOrderRules.Clean(r.Email),
-                Phone = WorkOrderRules.Clean(r.Phone), Notes = WorkOrderRules.Clean(r.Notes) };
+                Phone = WorkOrderRules.Clean(r.Phone), Notes = WorkOrderRules.Clean(r.Notes),
+                IsActive = r.IsActive ?? true };
             db.Clients.Add(item);
             await db.SaveChangesAsync();
             return Results.Created($"/api/v1/clients/{item.Id}", item);
@@ -85,7 +86,9 @@ public static class ApiEndpoints
                 return Results.Conflict(new { error = "Documento jÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ cadastrado." });
             item.Name = r.Name.Trim(); item.DocumentType = WorkOrderRules.Clean(r.DocumentType);
             item.DocumentNumber = WorkOrderRules.Clean(r.DocumentNumber); item.DocumentNumberNormalized = normalizedDocument; item.Email = WorkOrderRules.Clean(r.Email);
-            item.Phone = WorkOrderRules.Clean(r.Phone); item.Notes = WorkOrderRules.Clean(r.Notes); item.UpdatedAtUtc = DateTime.UtcNow;
+            item.Phone = WorkOrderRules.Clean(r.Phone); item.Notes = WorkOrderRules.Clean(r.Notes);
+            if (r.IsActive.HasValue) item.IsActive = r.IsActive.Value;
+            item.UpdatedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync();
             return Results.Ok(item);
         });

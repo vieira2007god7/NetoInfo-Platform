@@ -34,6 +34,7 @@ export interface ClientPayload {
   email: string | null;
   phone: string | null;
   notes: string | null;
+  isActive?: boolean;
 }
 
 export interface EquipmentDto {

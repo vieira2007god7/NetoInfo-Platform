@@ -4,7 +4,7 @@ namespace NetoInfo.Api.Contracts;
 
 public sealed record LoginRequest(string Email, string Password);
 public sealed record ClientRequest(string Name, string? DocumentType, string? DocumentNumber,
-    string? Email, string? Phone, string? Notes);
+    string? Email, string? Phone, string? Notes, bool? IsActive = null);
 public sealed record EquipmentRequest(string Category, string? Manufacturer, string? Model,
     string? SerialNumber, string? AssetTag, string? Description, string? Notes, bool? IsActive = null);
 public sealed record WorkOrderRequest(Guid ClientId, Guid? EquipmentId, string? IntakeContactName,
