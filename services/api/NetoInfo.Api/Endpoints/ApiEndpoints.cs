@@ -217,7 +217,7 @@ public static class ApiEndpoints
                 ChangedByUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
                 Reason = WorkOrderRules.Clean(r.Reason) });
             try { await db.SaveChangesAsync(); }
-            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorrÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âªncia. Recarregue a OS." }); }
+            catch (DbUpdateConcurrencyException) { return Results.Conflict(new { error = "Conflito de concorr\u00eancia. Recarregue a OS." }); }
             return Results.Ok(new { order.Id, order.Number, order.Status, order.Version, order.UpdatedAtUtc });
         });
 
@@ -260,7 +260,7 @@ public static class ApiEndpoints
             {
                 var orderExists = await db.WorkOrders.AnyAsync(x => x.Id == r.WorkOrderId.Value);
                 if (!orderExists)
-                    return Results.BadRequest(new { error = "Ordem de serviÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§o inexistente." });
+                    return Results.BadRequest(new { error = "Ordem de servi\u00e7o inexistente." });
             }
 
             var now = DateTime.UtcNow;
